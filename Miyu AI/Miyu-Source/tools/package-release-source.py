@@ -25,7 +25,7 @@ root_files = [
     'CHANGES-1.2.6.txt', 'FINAL-1.2.6.txt',
 ]
 source_paths = [ROOT / name for name in root_files]
-for folder in ['app', 'desktop', 'mobile', 'shared', 'public', 'tools', 'tests', 'licenses', 'docs', '.github/workflows']:
+for folder in ['app', 'desktop', 'mobile', 'shared', 'public', 'tools', 'tests', 'docs', '.github/workflows']:
     base = ROOT / folder
     if base.exists():
         source_paths.extend(p for p in base.rglob('*') if p.is_file())
