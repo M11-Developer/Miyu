@@ -1,0 +1,27 @@
+node_modules/
+dist/
+build/
+deliverables/
+*.log
+.DS_Store
+.env
+Miyu.exe
+Miyu-*.zip
+Miyu-Linux-*
+Miyu-*.AppImage
+Miyu-*.deb
+Miyu-*.apk
+Miyu-*.aab
+*.syso
+owner.env
+Miyu-Owner.exe
+Miyu-Owner-*.apk
+Miyu-Portable.html
+!public/assets/
+AppDir/
+deb/
+.miyu/
+
+# Test-run outputs (screenshots and the JSON summary the Playwright suite writes)
+tests/results.json
+tests/*.png

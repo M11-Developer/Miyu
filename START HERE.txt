@@ -1,4 +1,4 @@
-MIYU HOSHINO — version 1.2.5
+MIYU HOSHINO — version 1.2.6
 A little company. A little magic.
 
 PRIMARY PRODUCT: Miyu.exe (Windows Native)

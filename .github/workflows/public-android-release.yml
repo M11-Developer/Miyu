@@ -6,7 +6,7 @@ on:
     paths:
       - 'mobile/android/**'
       - 'shared/**'
-      - 'RELEASE-NOTES-1.2.5.md'
+      - 'RELEASE-NOTES-1.2.6.md'
       - '.github/workflows/public-android-release.yml'
   workflow_dispatch:
 
@@ -230,19 +230,19 @@ jobs:
           REL=$(ls mobile/android/app/build/outputs/apk/release/*.apk 2>/dev/null | head -1)
           DBG=$(ls mobile/android/app/build/outputs/apk/debug/*.apk 2>/dev/null | head -1)
           AAB=$(ls mobile/android/app/build/outputs/bundle/release/*.aab 2>/dev/null | head -1)
-          [ -n "$REL" ] && cp "$REL" deliverables-android/Miyu-Android-1.2.5.apk
-          [ -n "$DBG" ] && cp "$DBG" deliverables-android/Miyu-Android-1.2.5-debug.apk
-          [ -n "$AAB" ] && cp "$AAB" deliverables-android/Miyu-Android-1.2.5.aab
+          [ -n "$REL" ] && cp "$REL" deliverables-android/Miyu-Android-1.2.6.apk
+          [ -n "$DBG" ] && cp "$DBG" deliverables-android/Miyu-Android-1.2.6-debug.apk
+          [ -n "$AAB" ] && cp "$AAB" deliverables-android/Miyu-Android-1.2.6.aab
           cp deliverables/Miyu-Portable.html deliverables-android/Miyu-Portable.html
           cp README-Android.md deliverables-android/ 2>/dev/null || true
-          cp RELEASE-NOTES-1.2.5.md deliverables-android/ 2>/dev/null || true
-          cp CHANGES-1.2.5.txt deliverables-android/ 2>/dev/null || true
-          cp FINAL-1.2.5.txt deliverables-android/ 2>/dev/null || true
+          cp RELEASE-NOTES-1.2.6.md deliverables-android/ 2>/dev/null || true
+          cp CHANGES-1.2.6.txt deliverables-android/ 2>/dev/null || true
+          cp FINAL-1.2.6.txt deliverables-android/ 2>/dev/null || true
           cp LICENSE deliverables-android/LICENSE.txt 2>/dev/null || true
           cp VALIDATION-ANDROID.txt deliverables-android/ 2>/dev/null || true
           cp Miyu-Android-certificate.pem deliverables-android/ 2>/dev/null || true
           cp mobile/android/app/src/main/AndroidManifest.xml deliverables-android/AndroidManifest.xml 2>/dev/null || true
-          if [ ! -f deliverables-android/Miyu-Android-1.2.5.apk ] && [ ! -f deliverables-android/Miyu-Android-1.2.5.aab ]; then
+          if [ ! -f deliverables-android/Miyu-Android-1.2.6.apk ] && [ ! -f deliverables-android/Miyu-Android-1.2.6.aab ]; then
             echo "::error::No APK and no AAB produced - not creating a release without assets."
             exit 1
           fi
@@ -262,7 +262,7 @@ jobs:
         if: always()
         run: |
           {
-            echo "release tag: v1.2.5-android-${GITHUB_RUN_NUMBER}"
+            echo "release tag: v1.2.6-android-${GITHUB_RUN_NUMBER}"
             echo
             echo "--- deliverables ---"
             ls -l deliverables-android 2>/dev/null || true
@@ -282,12 +282,12 @@ jobs:
             cat VALIDATION-ANDROID.txt 2>/dev/null || echo "no validation report"
           } > /tmp/hashes.txt
           ESC=$(sed 's/%/%25/g; s/\r//g' /tmp/hashes.txt | tr '\n' '\001' | sed 's/\001/%0A/g')
-          echo "::notice title=Android-1.2.5-assets::$ESC"
+          echo "::notice title=Android-1.2.6-assets::$ESC"
 
       - name: Compute release tag
         id: tag
         run: |
-          BASE="v1.2.5-android-${GITHUB_RUN_NUMBER}"
+          BASE="v1.2.6-android-${GITHUB_RUN_NUMBER}"
           TAG="$BASE"
           if git ls-remote --tags origin "refs/tags/$TAG" | grep -q "refs/tags/$TAG"; then
             TAG="$BASE-${GITHUB_RUN_ATTEMPT}"
@@ -306,16 +306,16 @@ jobs:
           if-no-files-found: error
           retention-days: 30
 
-      - name: Create GitHub Release v1.2.5 (Android)
+      - name: Create GitHub Release v1.2.6 (Android)
         uses: softprops/action-gh-release@v2
         with:
           tag_name: ${{ steps.tag.outputs.tag }}
-          name: Miyu Android Public v1.2.5 (${{ steps.tag.outputs.tag }})
+          name: Miyu Android Public v1.2.6 (${{ steps.tag.outputs.tag }})
           fail_on_unmatched_files: true
           files: |
             deliverables-android/*
           body: |
-            ## Miyu for Android — v1.2.5 (native Kotlin + Jetpack Compose)
+            ## Miyu for Android — v1.2.6 (native Kotlin + Jetpack Compose)
 
             Built on a GitHub-hosted `ubuntu-latest` runner from commit `${{ github.sha }}`:
             Android SDK cmdline-tools 11076708, `platforms;android-34`, `build-tools;34.0.0`,
@@ -324,17 +324,17 @@ jobs:
             ### Files
             | File | What it is |
             | --- | --- |
-            | `Miyu-Android-1.2.5.apk` | **Install this one.** Release build (not debuggable), signed with the public Miyu CI key, upgradeable across releases. |
-            | `Miyu-Android-1.2.5-debug.apk` | Debug build for troubleshooting (same signing key). |
-            | `Miyu-Android-1.2.5.aab` | Android App Bundle for the Play Store (uploaded unsigned; Play re-signs it). |
+            | `Miyu-Android-1.2.6.apk` | **Install this one.** Release build (not debuggable), signed with the public Miyu CI key, upgradeable across releases. |
+            | `Miyu-Android-1.2.6-debug.apk` | Debug build for troubleshooting (same signing key). |
+            | `Miyu-Android-1.2.6.aab` | Android App Bundle for the Play Store (uploaded unsigned; Play re-signs it). |
             | `Miyu-Portable.html` | The shared portable core, included for reference/desktop testing. |
             | `VALIDATION-ANDROID.txt` | Anti-stub proof: dex magic, dex size, manifest size, resource table, entry count per APK. |
             | `Miyu-Android-certificate.pem` | The public CI signing certificate, so you can verify the APK yourself. |
             | `SHA256SUMS.txt` | SHA-256 for every file above. |
-            | `README-Android.md`, `RELEASE-NOTES-1.2.5.md`, `CHANGES-1.2.5.txt`, `FINAL-1.2.5.txt` | Documentation for this build. |
+            | `README-Android.md`, `RELEASE-NOTES-1.2.6.md`, `CHANGES-1.2.6.txt`, `FINAL-1.2.6.txt` | Documentation for this build. |
 
             ### What is really inside this APK
-            - Kotlin + Jetpack Compose app (`com.miyu.companion`), `minSdk 26`, `targetSdk 34`, `versionName 1.2.5`, `versionCode 15`
+            - Kotlin + Jetpack Compose app (`com.miyu.companion`), `minSdk 26`, `targetSdk 34`, `versionName 1.2.6`, `versionCode 16`
             - `FloatingCompanionService`: a foreground service with `foregroundServiceType="specialUse"`, a persistent notification and Stop / Hide / Controls buttons
             - `FloatingBubbleView`: Compose bubble drawn in a `TYPE_APPLICATION_OVERLAY` window
               - drag, resize (0.5x–1.5x), transparency, snap-to-edge with animation, mini mode, hide
@@ -353,11 +353,11 @@ jobs:
             and it never runs hidden — the floating companion always shows its notification.
 
             ### Install
-            1. Download `Miyu-Android-1.2.5.apk` on the phone (Android 8.0+).
+            1. Download `Miyu-Android-1.2.6.apk` on the phone (Android 8.0+).
             2. Android will ask you to allow installing from this source — that is the OS protecting you, confirm it yourself.
             3. Open Miyu, then grant “Display over other apps” from the in-app button. Nothing floats before you allow it.
             4. Battery optimisation: to keep the bubble alive on aggressive vendors, allow Miyu to run in the background.
 
-            Verify: `sha256sum Miyu-Android-1.2.5.apk` against `SHA256SUMS.txt`.
+            Verify: `sha256sum Miyu-Android-1.2.6.apk` against `SHA256SUMS.txt`.
         env:
           GITHUB_TOKEN: ${{ github.token }}

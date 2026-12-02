@@ -1,0 +1,368 @@
+name: Public Linux Release
+
+on:
+  push:
+    branches: [ main ]
+    paths:
+      - 'app/**'
+      - 'desktop/**'
+      - 'public/**'
+      - 'tools/**'
+      - 'package.json'
+      - 'index.html'
+      - 'vite.config.js'
+      - 'README-Linux.md'
+      - 'RELEASE-NOTES-1.2.6.md'
+      - '.github/workflows/public-linux-release.yml'
+  workflow_dispatch:
+
+jobs:
+  build-linux:
+    name: Build Linux ${{ matrix.arch }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - runner: ubuntu-latest
+            arch: x86_64
+            experimental: false
+          # arm64 is best effort: GitHub's arm64 public runners are still rolling out.
+          # If the runner is unavailable the amd64 release is still published.
+          - runner: ubuntu-24.04-arm
+            arch: arm64
+            experimental: true
+    runs-on: ${{ matrix.runner }}
+    continue-on-error: ${{ matrix.experimental }}
+    permissions:
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+
+      - name: Setup Go
+        uses: actions/setup-go@v5
+        with:
+          go-version: '1.22'
+          cache-dependency-path: desktop/go.mod
+
+      - name: Install native Linux dependencies (GTK / WebKitGTK / tray)
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libgtk-3-dev libayatana-appindicator3-dev librsvg2-dev patchelf pkg-config xvfb || true
+          # libfuse2 is what appimagetool needs to run its own AppImage wrapper
+          sudo apt-get install -y libfuse2 || sudo apt-get install -y libfuse2t64 || echo "no libfuse2 package on this image"
+          sudo apt-get install -y libwebkit2gtk-4.0-dev || echo "webkit2gtk-4.0-dev not available on this image"
+          sudo apt-get install -y libwebkit2gtk-4.1-dev || echo "webkit2gtk-4.1-dev not available on this image"
+          pkg-config --modversion gtk+-3.0 || true
+          pkg-config --modversion webkit2gtk-4.0 || echo "webkit2gtk-4.0 not found"
+          pkg-config --modversion webkit2gtk-4.1 || echo "webkit2gtk-4.1 not found"
+          if pkg-config --exists webkit2gtk-4.1 && ! pkg-config --exists webkit2gtk-4.0; then
+            echo "Only WebKitGTK 4.1 present - installing a pkg-config alias so webview builds stay unchanged"
+            sudo mkdir -p /usr/local/lib/pkgconfig
+            sudo tee /usr/local/lib/pkgconfig/webkit2gtk-4.0.pc >/dev/null <<'EOF'
+          Name: WebKitGTK 4.0 (alias)
+          Description: Alias to webkit2gtk-4.1
+          Version: 2.44.0
+          Requires: webkit2gtk-4.1
+          Libs:
+          Cflags:
+          EOF
+            echo "PKG_CONFIG_PATH=/usr/local/lib/pkgconfig:${PKG_CONFIG_PATH}" >> "$GITHUB_ENV"
+          fi
+
+      - name: npm ci
+        run: npm ci
+
+      - name: Build web UI
+        run: npm run build
+
+      - name: Build portable HTML fallback
+        run: npm run build:portable
+
+      - name: Go mod tidy
+        working-directory: desktop
+        run: |
+          go env
+          go mod tidy -v
+          cat go.mod
+
+      - name: Build native Linux binary (${{ matrix.arch }})
+        working-directory: desktop
+        run: |
+          go build -trimpath -ldflags="-s -w -X main.AppVersion=1.2.6 -X main.BuildChannel=public -X main.ownerBuildID=public-linux-${{ github.sha }}" -o ../Miyu-Linux-${{ matrix.arch }} . 2>&1 | tee build.log
+          tail -n 100 build.log
+          file ../Miyu-Linux-${{ matrix.arch }}
+          ls -lh ../Miyu-Linux-${{ matrix.arch }}
+          if [ ! -s "../Miyu-Linux-${{ matrix.arch }}" ]; then echo "native binary missing"; exit 1; fi
+
+      - name: Create AppDir and build AppImage
+        run: |
+          ARCH="${{ matrix.arch }}"
+          BIN="Miyu-Linux-${ARCH}"
+          mkdir -p AppDir/usr/bin AppDir/usr/share/applications AppDir/usr/share/icons/hicolor/256x256/apps
+          cp "$BIN" AppDir/usr/bin/miyu
+          cp public/assets/icon.png AppDir/usr/share/icons/hicolor/256x256/apps/miyu.png || echo "icon missing"
+          cat > AppDir/usr/share/applications/miyu.desktop <<'EOF'
+          [Desktop Entry]
+          Name=Miyu
+          Comment=A little company, a little magic
+          Exec=miyu
+          Icon=miyu
+          Type=Application
+          Categories=Utility;
+          Terminal=false
+          EOF
+          cat > AppDir/AppRun <<'EOF'
+          #!/bin/bash
+          SELF=$(readlink -f "$0")
+          HERE=${SELF%/*}
+          exec "$HERE/usr/bin/miyu" "$@"
+          EOF
+          chmod +x AppDir/AppRun
+          cp AppDir/usr/share/applications/miyu.desktop AppDir/miyu.desktop
+          cp AppDir/usr/share/icons/hicolor/256x256/apps/miyu.png AppDir/miyu.png || true
+          if [ "$ARCH" = "x86_64" ]; then
+            wget -q https://github.com/AppImage/AppImageKit/releases/download/continuous/appimagetool-x86_64.AppImage -O appimagetool || \
+              curl -fsSL -o appimagetool https://github.com/AppImage/AppImageKit/releases/download/continuous/appimagetool-x86_64.AppImage
+            chmod +x appimagetool
+            export ARCH=x86_64
+            set +e
+            ./appimagetool --no-appstream AppDir "Miyu-Linux-${ARCH}.AppImage" 2>&1 | tee appimagetool.log
+            RC=${PIPESTATUS[0]}
+            if [ "$RC" -ne 0 ]; then
+              echo "appimagetool failed (rc=$RC), retrying with APPIMAGE_EXTRACT_AND_RUN=1 (no FUSE needed)"
+              APPIMAGE_EXTRACT_AND_RUN=1 ./appimagetool --no-appstream AppDir "Miyu-Linux-${ARCH}.AppImage" 2>&1 | tee -a appimagetool.log
+              RC=${PIPESTATUS[0]}
+            fi
+            if [ "$RC" -ne 0 ]; then
+              echo "appimagetool.log:"; cat appimagetool.log
+              echo "::error::appimagetool could not build an AppImage (rc=$RC)"
+              exit 1
+            fi
+            set -e
+          else
+            echo "Skipping appimagetool on arm64 (no official tool binary); the .deb and the raw binary are published instead."
+          fi
+          ls -lh *.AppImage 2>/dev/null || echo "no AppImage produced on this runner"
+
+      - name: Verify AppImage is a real AppImage (type 2)
+        run: |
+          APPIMAGE="Miyu-Linux-${{ matrix.arch }}.AppImage"
+          if [ ! -f "$APPIMAGE" ]; then
+            echo "No AppImage on this architecture - .deb and native binary are the deliverables here."
+            exit 0
+          fi
+          python3 - "$APPIMAGE" <<'EOF'
+          import sys
+          path = sys.argv[1]
+          head = open(path, 'rb').read(12)
+          assert head[:4] == b'\x7fELF', f"{path} is not an ELF AppImage"
+          assert head[8:11] == b'AI\x02', f"{path} is not an AppImage type 2"
+          print(f"{path}: ELF + AppImage magic AI\\x02 confirmed")
+          EOF
+          ls -l "$APPIMAGE"
+
+      - name: Build .deb
+        run: |
+          ARCH="${{ matrix.arch }}"
+          DEBARCH="amd64"
+          [ "$ARCH" = "arm64" ] && DEBARCH="arm64"
+          mkdir -p deb/DEBIAN deb/usr/bin deb/usr/share/applications deb/usr/share/icons/hicolor/256x256/apps deb/usr/share/doc/miyu
+          cp "Miyu-Linux-${ARCH}" deb/usr/bin/miyu
+          chmod +x deb/usr/bin/miyu
+          cp AppDir/usr/share/applications/miyu.desktop deb/usr/share/applications/ || true
+          cp AppDir/usr/share/icons/hicolor/256x256/apps/miyu.png deb/usr/share/icons/hicolor/256x256/apps/ || true
+          cat > deb/DEBIAN/control <<EOF
+          Package: miyu
+          Version: 1.2.6
+          Section: utils
+          Priority: optional
+          Architecture: ${DEBARCH}
+          Depends: libgtk-3-0, libwebkit2gtk-4.0-0 | libwebkit2gtk-4.1-0
+          Maintainer: Miyu Studio <miyu@example.com>
+          Description: Miyu - a little company, a little magic
+           Native Linux build (WebKitGTK + Go backend), not just Portable HTML.
+          EOF
+          echo "Copyright 2026 Miyu Studio" > deb/usr/share/doc/miyu/copyright
+          dpkg-deb --build deb "Miyu-Linux-${ARCH}.deb"
+          dpkg-deb --info "Miyu-Linux-${ARCH}.deb" | head -15
+          ls -lh *.deb
+
+      - name: Dump diagnostics if anything above failed
+        if: failure()
+        run: |
+          {
+            echo "=== appimagetool.log ==="
+            tail -c 1500 appimagetool.log 2>/dev/null
+            echo
+            echo "=== desktop/build.log ==="
+            tail -c 1500 desktop/build.log 2>/dev/null || tail -c 1500 build.log 2>/dev/null
+          } > /tmp/diag.txt
+          TAIL=$(cat /tmp/diag.txt | sed 's/%/%25/g; s/\r//g' | tr '\n' '\001' | sed 's/\001/%0A/g')
+          echo "::error title=linux-build-diagnostics::$TAIL"
+          cat /tmp/diag.txt
+
+      - name: Verification report
+        run: |
+          {
+            echo "Miyu Linux verification report (public build)"
+            echo "architecture : ${{ matrix.arch }}"
+            echo "runner       : ${{ matrix.runner }}"
+            echo "commit       : ${{ github.sha }}"
+            echo "version      : 1.2.6"
+            echo "--- native binary ---"
+            file "Miyu-Linux-${{ matrix.arch }}" || true
+            ls -l "Miyu-Linux-${{ matrix.arch }}" || true
+            echo "--- packages ---"
+            ls -l *.AppImage *.deb 2>/dev/null || true
+            echo "--- WebKitGTK used ---"
+            pkg-config --modversion webkit2gtk-4.0 2>/dev/null || echo "webkit2gtk-4.0 pkg-config not present"
+          } > VERIFICATION-Linux-${{ matrix.arch }}.txt
+          cat VERIFICATION-Linux-${{ matrix.arch }}.txt
+
+      - name: SHA256SUMS (per architecture)
+        run: |
+          ARCH="${{ matrix.arch }}"
+          rm -f SHA256SUMS-Linux-${ARCH}.txt
+          for f in Miyu-Linux-${ARCH} Miyu-Linux-${ARCH}.AppImage Miyu-Linux-${ARCH}.deb deliverables/Miyu-Portable.html; do
+            if [ -f "$f" ]; then
+              sha256sum "$f" | sed "s|  |  |" >> SHA256SUMS-Linux-${ARCH}.txt
+            fi
+          done
+          cat SHA256SUMS-Linux-${ARCH}.txt
+
+      - name: Upload artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: miyu-linux-${{ matrix.arch }}
+          path: |
+            Miyu-Linux-${{ matrix.arch }}
+            Miyu-Linux-${{ matrix.arch }}.AppImage
+            Miyu-Linux-${{ matrix.arch }}.deb
+            SHA256SUMS-Linux-${{ matrix.arch }}.txt
+            VERIFICATION-Linux-${{ matrix.arch }}.txt
+            deliverables/Miyu-Portable.html
+          if-no-files-found: error
+          retention-days: 30
+
+  release-linux:
+    name: Publish Linux release
+    needs: build-linux
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Download all Linux artifacts
+        uses: actions/download-artifact@v4
+        with:
+          pattern: miyu-linux-*
+          merge-multiple: true
+          path: artifacts
+
+      - name: Show what we have
+        run: find artifacts -type f -printf '%p  %s bytes\n' | sort
+
+      - name: Refuse to publish without real packages
+        run: |
+          set -e
+          APPS=$(ls artifacts/*.AppImage 2>/dev/null | wc -l)
+          DEBS=$(ls artifacts/*.deb 2>/dev/null | wc -l)
+          BINS=$(ls artifacts/Miyu-Linux-* 2>/dev/null | grep -v '\.' | wc -l)
+          echo "AppImages=$APPS debs=$DEBS raw binaries=$BINS"
+          if [ "$APPS" -eq 0 ] && [ "$DEBS" -eq 0 ]; then
+            echo "::error::No AppImage and no .deb were produced - not creating a release without assets."
+            exit 1
+          fi
+          for d in artifacts/*.deb; do
+            dpkg-deb --info "$d" | grep -q "Version: 1.2.6" || { echo "::error::$d is not version 1.2.6"; exit 1; }
+          done
+
+      - name: Assemble release files
+        run: |
+          mkdir -p release
+          cp artifacts/* release/ 2>/dev/null || true
+          cp README-Linux.md release/ 2>/dev/null || true
+          cp README.md release/ 2>/dev/null || true
+          cp LICENSE release/LICENSE.txt 2>/dev/null || true
+          cp THIRD-PARTY-NOTICES.txt release/ 2>/dev/null || true
+          cp RELEASE-NOTES-1.2.6.md release/ 2>/dev/null || true
+          cd release
+          sha256sum * > SHA256SUMS.txt
+          cat SHA256SUMS.txt
+
+      - name: Publish hashes and sizes as annotations
+        if: always()
+        run: |
+          {
+            ls -l release 2>/dev/null || ls -l artifacts 2>/dev/null || true
+            echo
+            cat release/SHA256SUMS.txt 2>/dev/null || cat artifacts/*SHA256SUMS* 2>/dev/null || echo "no checksums yet"
+          } > /tmp/linux-hashes.txt
+          ESC=$(sed 's/%/%25/g; s/\r//g' /tmp/linux-hashes.txt | tr '\n' '\001' | sed 's/\001/%0A/g')
+          echo "::notice title=Linux-1.2.6-assets::$ESC"
+
+      - name: Compute release tag
+        id: tag
+        run: |
+          BASE="v1.2.6-linux-${GITHUB_RUN_NUMBER}"
+          TAG="$BASE"
+          if git ls-remote --tags origin "refs/tags/$TAG" | grep -q "refs/tags/$TAG"; then
+            TAG="$BASE-${GITHUB_RUN_ATTEMPT}"
+          fi
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+          echo "Release tag will be: $TAG"
+
+      - name: Create GitHub Release v1.2.6 (Linux)
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ steps.tag.outputs.tag }}
+          name: Miyu Linux Public v1.2.6 (${{ steps.tag.outputs.tag }})
+          fail_on_unmatched_files: true
+          files: release/*
+          body: |
+            ## Miyu for Linux — v1.2.6 (native, not just a web page)
+
+            Built on GitHub-hosted Linux runners from commit `${{ github.sha }}`.
+
+            ### Files
+            | File | What it is |
+            | --- | --- |
+            | `Miyu-Linux-x86_64.AppImage` | **Primary for most users.** Single-file native app (GTK + WebKitGTK + Go backend). `chmod +x` then run. |
+            | `Miyu-Linux-x86_64.deb` | Debian/Ubuntu package (`sudo dpkg -i`, or `apt install ./file.deb`). |
+            | `Miyu-Linux-arm64.deb` | arm64 build when the arm64 runner was available (best effort). |
+            | `Miyu-Linux-*` | The raw native binary, for users who prefer no packaging at all. |
+            | `Miyu-Portable.html` | Fallback browser edition, not the native app. |
+            | `SHA256SUMS.txt` | SHA-256 for every file above. |
+            | `VERIFICATION-Linux-*.txt` | Per-architecture report: `file` output, package list, WebKitGTK version used. |
+
+            ### Native features in this build
+            - WebKitGTK window with the UI embedded in the binary, Wayland and X11 both work through GTK
+            - Tray-style behaviour and always-on-top requests (exposed to the window manager, prioritised live)
+            - Drag & drop support, XDG storage (`~/.local/share/miyu`), log file kept private at 0600
+            - AES-GCM encrypted local state with atomic writes and backup/restore
+            - Same loopback bridge guards as Windows: session token, Host validation, origin checks
+            - Free local AI through Ollama or any OpenAI-compatible endpoint (localhost/HTTPS only)
+
+            ### Install
+            ```bash
+            chmod +x Miyu-Linux-x86_64.AppImage && ./Miyu-Linux-x86_64.AppImage
+            # or
+            sudo apt install ./Miyu-Linux-x86_64.deb && miyu
+            ```
+            Requires GTK 3 and WebKitGTK 4.0 **or** 4.1 (most current distributions ship 4.1, which is supported).
+
+            ### Privacy / safety
+            - No background microphone, no camera, no screen capture, no reading of other applications.
+            - The public build has no owner PIN hash, so the Owner Panel stays disabled.
+            - Vodafone Cash support card (01027653109) is copy-only — no payment API, no wallet PIN, nothing logged.
+
+            Verify your download with `sha256sum -c SHA256SUMS.txt`.
+        env:
+          GITHUB_TOKEN: ${{ github.token }}

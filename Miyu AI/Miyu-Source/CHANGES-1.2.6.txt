@@ -1,0 +1,9 @@
+Miyu 1.2.6 change summary
+
+- Added Three.js real-time character rendering with the procedural Miyu Studio GLB.
+- Rigged the project owner's supplied My Design GLB (18 joints, 13 body clips) and made it selectable in personalization.
+- Preserved the uploaded source texture/face-mask design; the Studio character remains the default because it supports face morphs and hair spring physics.
+- Reframed the default view and migrate version-3 default zoom without overriding user-selected zoom values.
+- Fixed GLB embedding in Portable HTML, toon-material texture retention, initial saved-toy loading, and Three.js timer deprecation.
+- Added deterministic browser QA coverage for both models, reactions, idle transitions, toy, portrait, look preview, and 2D fallback.
+- Bumped app/package/platform version metadata to 1.2.6.

@@ -1,178 +1,381 @@
-# Miyu Hoshino
-### A little company. A little magic.
+# Miyu — a little company, a little magic
 
-An animated, local-first companion and safe play lab inspired by your pink-and-black catgirl reference. Miyu is a fictional digital character: warm-hearted, curious, and a little playful. The app now supports an age profile from 3 through 18+, Arabic/English conversation, gentle moderation, and offline toy animations.
+Miyu is an animated, local-first companion and safe play lab. This repository contains the multi-platform product: **Native Desktop (Windows, Linux)** as primary, **Native Mobile (Android, iOS)** and **Portable HTML fallback**.
 
-**This is a polished interactive prototype, not a finished commercial AAA game.** It uses original AI-generated 2D character art, a deformable WebGL mesh, custom expression frames, and prerecorded synthetic voice reactions. It is not a 3D model or a Live2D rig.
+> **Product principle**: Native Desktop is the primary product. Portable HTML is fallback and testing only.
 
-## Open it on your PC
+## Quick Start
 
-### Windows 10 / 11, 64-bit
-1. Extract the entire `Miyu-Windows.zip` archive into a folder of your choice.
-2. Open **Miyu.exe**. No Node, Python, Go, or app installation is required to run it.
-3. The app uses **Microsoft Edge WebView2**, normally available on Windows 10/11. If the runtime is missing, install it from Microsoft's official site: https://developer.microsoft.com/en-us/microsoft-edge/webview2/ . Alternatively, open the included browser edition.
+### Windows (Primary Product)
 
-The executable is an **unsigned personal prototype**. Windows may display an unknown-publisher warning. Only run software you trust; the complete app source is supplied in `Miyu-Source.zip`. This does not require administrator privileges and does not install a startup service.
+1. Extract `Miyu-Windows.zip`
+2. Run `Miyu.exe` (requires Microsoft Edge WebView2 Runtime, normally present on Win10/11)
+3. If WebView2 missing: https://developer.microsoft.com/en-us/microsoft-edge/webview2/
+4. Try Play Lab: "امسكي عربية لعبة" or "Hold a toy car"
 
-**Testing limit:** the Windows executable was cross-compiled and its PE/GUI structure validated in a Linux workspace. It has not been run on a physical Windows PC here. The web UI, privacy state transitions, portable file, and desktop model proxy were tested separately; see `TESTING.md`.
+The EXE embeds UI via Go `embed`, no external UI files after build.
 
-### Browser fallback / macOS / Linux
-Open **Miyu-Portable.html** in a recent Chrome, Edge, Firefox, or Safari browser. It is one self-contained file, with all imagery, fonts, icons, voice clips, and code embedded. An Internet connection is not needed for the offline features.
+Features:
+- Microsoft WebView2 + Go backend
+- WebView2 Bridge with token + origin validation
+- Always on top, Mini Companion, System Tray (Windows)
+- Global hotkeys where possible
+- Local encrypted state (DPAPI on Windows)
+- Bounded worker pool, structured logging, crash recovery
 
-A browser may restrict camera, dictation, or API calls depending on permissions and origin policies. Use the Windows native app for native always-on-top and CORS-free local-model connections. For microphone input where browser recognition is unavailable, focus the chat box and use your operating system's dictation (on Windows: **Win + H**).
+### Linux (Native)
 
-## What is included
+- `Miyu-Linux-x86_64.AppImage` - AppImage, works on most distros
+- `Miyu-Linux-x86_64.deb` - Debian package
 
-- Animated idle breathing, gentle body/hair motion, ear twitches, blinking, speech mouth movement, cursor-following, and reactive blush.
-- Greetings, head-pat reactions, encouragement, a happy dance, focus companionship, and a guided breathing pause.
-- Five consistent studio voice clips. Conversation speech can use your system's text-to-speech voices.
-- Master mute, volume, opt-in dictation, opt-in camera preview, full-room view, and a mini companion layout.
-- Native always-on-top in the Windows app.
-- Three scenes: **Sakura room**, **Moonlit garden**, and **Dream studio**.
-- Three subtle palettes for the **same signature outfit**: petal pink, soft lilac, and peach cream.
-- Character zoom, motion strength, cursor tracking, petals, reduced motion, and light/dark interfaces.
-- Locally generated rain and breeze ambience. These are soundscapes, not music tracks.
-- A 15/25/50-minute focus timer with pause, task note, reset, and completed-session count.
-- Explicitly saved memories, chat and memory export, and local data reset.
-- Portrait export. **Camera frames are never included.**
-- Clearly marked scripted preview chat, plus optional real AI connections.
-- **Miyu Play Lab:** type or say “Hold a toy car” / “امسكي عربية لعبة” to create a local animated toy prop; the avatar wiggles while the toy floats. It is a safe, lightweight visual generator, not a claim of image-model generation.
-- **Age-aware safe play:** a parent or child can choose 3–17 or 18+ safe mode. All modes are non-sexual and include English/Arabic profanity filtering; hurtful input produces a fictional sad reaction and is not sent to a model.
-- Arabic speech recognition and device text-to-speech when the operating system provides Arabic voices. Optional full-duplex mode keeps an explicitly enabled microphone session open while Miyu speaks; dictated text is still never sent automatically.
-- Free local model starters are listed in Settings: Qwen 3 4B, Gemma 3 4B, Llama 3.2 3B, and Phi-4 mini through Ollama. The model files are free to download but are not bundled.
-- An optional Vodafone Cash support note shows `01027653109`; the app never initiates, collects, or tracks a payment.
+Requirements: GTK3, WebKitGTK 4.1
 
-No model weights, commercial AI subscription, or API credits are bundled.
+```bash
+chmod +x Miyu-Linux-x86_64.AppImage
+./Miyu-Linux-x86_64.AppImage
+# or
+sudo dpkg -i Miyu-Linux-x86_64.deb
+```
 
-## Enable real AI chat
+- Supports Wayland and X11 (WebKitGTK handles it, differences noted in README-Linux.md)
+- System Tray, Always-on-top where WM supports
+- Drag & drop character, keyboard shortcuts
+- XDG_DATA_HOME / XDG_CONFIG_HOME storage
+- AES-GCM encrypted secrets with 0600 permissions
+- Local logs with secure permissions
 
-Without a model connection, chat is a small set of **scripted preview replies**, not an AI language model. Everything else above can be tried immediately.
+See `README-Linux.md` for Wayland vs X11 details.
 
-### Option A — Ollama on your PC
+### Android (Native Mobile)
 
-This avoids a paid API and can run privately after you download a model.
+- `Miyu-Android.apk` - Test build
+- `Miyu-Android.aab` - Play Store bundle
 
-1. Install Ollama from https://ollama.com/download/windows .
-2. Download and start a model in a terminal, for example:
-   ```sh
-   ollama run qwen3:4b
-   ```
-   This is a separate, potentially multi-gigabyte download. Choose a model your PC can run; memory requirements and speed depend on the model and your hardware.
-3. Leave Ollama running.
-4. Open Miyu → **Settings & privacy → AI connection**.
-5. Choose **Ollama · your local AI**.
-6. Set the address to `http://localhost:11434` and model to `qwen3:4b`, or the exact name of the model you installed.
-7. Click **Send a test greeting**. This sends one test message, not your conversation or memories.
-8. After a successful test, save the connection and chat normally.
+**Floating Companion** (key feature):
+- Requests `SYSTEM_ALERT_WINDOW` explicitly, never auto-enabled
+- Bubble can be dragged, resized, transparency changed, snapped to edge, hidden, mini mode, click-through, stop motion, open controls
+- Respects Safe Area, Cutouts, Notches, portrait/landscape
+- Saves position locally, snap to edges, animation on drag
+- Idle breathing, blink, speech mouth movement
+- Toy overlay with animation when you say "امسكي عربية لعبة"
+- Foreground Service with persistent notification and stop button
+- Respects Battery Saver
+- No mic in background without permission, no camera auto-start
+- No reading other apps, no keylogging, no screen monitoring, no auto-clicking
+- "Open other apps" means Android Intent to launch YouTube/Chrome/Focus, not controlling content
 
-The Windows app connects to Ollama on loopback without browser CORS restrictions. In the standalone browser edition, Ollama must permit that page's origin. Prefer the Windows app instead of broadly enabling arbitrary origins on a local model server.
+See `README-Android.md` for permission flow.
 
-### Option B — An OpenAI-compatible API
+### iOS (Alternative Companion)
 
-1. Choose **OpenAI-compatible API** in the same settings page.
-2. Enter your provider's HTTPS base URL, usually ending in `/v1`.
-3. Enter a model available to your account. For OpenAI, the provided example is `gpt-4.1-mini` at `https://api.openai.com/v1`.
-4. Paste **your own** API key and send a test greeting.
-5. Save the connection. Your provider may charge for requests.
+iOS **does NOT** allow free overlay above all apps like Android. This is iOS system limitation, not Miyu's.
 
-The API must support the Chat Completions request/response format. The prototype sends `temperature` and `max_tokens`; some providers or reasoning-only models may require a different adapter. No live paid API was called during development: compatible API behavior was verified with test servers and browser request mocks.
+Real alternatives provided:
+- Picture-in-Picture for Miyu screen
+- Home Screen Widget
+- Lock Screen Widget
+- Live Activity
+- Dynamic Island (where supported)
+- Siri / App Intents ("افتحي Miyu", "شغلي وقت التركيز")
+- Share Sheet to send text to Miyu
+- Interactive notifications
+- Shortcuts integration
 
-**Keys are session-only.** The key input is not stored in preferences, source, downloads, or exports. Closing/reloading clears it. You will need to enter it again. Enter keys only into an app build you trust.
+No fake IPA. If Apple signing secrets available, TestFlight build can be created. Otherwise Xcode project validation only.
 
-## Privacy, precisely
+See `README-iOS.md`.
 
-- Camera and microphone are **off at startup**.
-- Camera is an opt-in **local mirrored preview**. There is no recording, AI vision, face recognition, emotion detection, or camera-frame upload. Turning it off stops its media tracks. The app also stops media capture when the page becomes hidden or closes.
-- The microphone uses browser/OS speech recognition, if available. **That external speech service may process audio online.** A consent dialog explains this before activation. The app itself does not save microphone audio. Dictation only fills the text box; it never sends automatically.
-- Studio voice clips and ambient sound work locally. System TTS voice availability varies by OS; some system voices may themselves use online services.
-- Preview mode sends no chat requests. There are no app analytics, advertising, accounts, subscriptions, or background AI requests.
-- In connected mode, your last conversation messages and explicitly saved memory notes are sent to the **endpoint you choose**, along with a character instruction. Your model provider's privacy and retention policies apply.
-- The native HTTP bridge binds only to `127.0.0.1`, checks the exact local origin and a random session token, blocks insecure remote HTTP, and does not follow model-endpoint redirects.
-- Browser chat, memories, and preferences use the page's local storage. In the Windows app, the state is stored as `%LOCALAPPDATA%\Miyu\state.bin` and protected with Windows DPAPI for the current user account. The native app also writes a redacted structured log to `%LOCALAPPDATA%\Miyu\miyu.log`; it never writes chat text or API keys to that log. Native and browser state are not synced.
-- Settings → Privacy & data can reset the local app state. This cannot delete copies already sent to a provider or exported files. Windows' WebView2 profile cache lives in `%LOCALAPPDATA%\Miyu\WebView2`; close Miyu before removing the whole `%LOCALAPPDATA%\Miyu` folder if you also want to remove that runtime profile.
+## Play Lab
 
-Miyu is a fictional AI character, not a person or a therapist. The interface does not monitor you or infer your real emotions.
+Say or type:
 
-## Controls
+- امسكي عربية لعبة / Hold a toy car
+- امسكي كرة / Hold a ball
+- امسكي دبدوب / Hold a teddy bear
+- امسكي كتاب / Hold a story book
+- امسكي صاروخ / Hold a rocket
 
-| Control | What it does |
-|---|---|
-| Click Miyu / Head pat | Animated reaction and studio voice |
-| Sound / **M** | Mute/unmute voice, ambience, and chimes |
-| Camera / **C** | Consent prompt, then local preview; press again to stop |
-| Mic | Consent prompt, then browser dictation if supported |
-| Focus / **F** | Open the focus timer |
-| Window icon | Mini companion layout |
-| Pin | Always-on-top (Windows native only) |
-| Expand | Immersive room view |
-| Aperture icon | Export a portrait, without camera video |
-| Enter / Shift+Enter | Send / insert a new line |
-| **?** | Shortcut guide |
-| **Esc** | Close dialog, immersive view, or mini view |
+Miyu:
+- Understands Arabic (Egyptian dialect + MSA) and English
+- Detects toy, shows toy in scene with animation
+- Character moves with it, expression changes, speech bubble
+- Activity log in Play Lab
 
-Single-key shortcuts are ignored while you type in a field. Audio ambience does not auto-resume when the app opens again; start it with a click.
+Toys: Toy Car, Ball, Teddy Bear, Story Book, Rocket, Flower, Puzzle, Balloon, Musical Toy
 
-## Safety and the desktop architecture
+Experimental toy generator is local sprite/emoji/vector, not claimed as real image generation.
 
-- The Play Lab is intentionally deterministic and local: it maps a child-friendly request to a small set of toy props and animates the prop. It does not upload a camera frame or silently call an image service.
-- Moderation runs before preview or connected chat in the browser UI, and the native model proxy receives only the sanitized conversation. It is a light product safeguard, not a replacement for adult supervision or a provider's policy.
-- The native Go bridge uses a bounded two-worker model pool so model/network calls do not run on the WebView thread. Requests are authenticated with a per-launch token, remote endpoints must use HTTPS, and redirects are rejected.
-- Native state uses Windows DPAPI with atomic replacement. Crash-safe writes and a redacted JSON-lines logger are included. Browser local storage cannot provide the same OS-level encryption guarantee.
-- The UI and assets are embedded into the Windows binary with `embed`. The browser edition remains a no-install fallback. The native wrapper has an opt-in HTTPS release-manifest checker (`MIYU_UPDATE_MANIFEST`) with redirect blocking; a signed release can present a verified update, while this personal prototype never silently executes an unverified download.
+## Arabic-First
 
-## Build and modify the source
+- Full Arabic UI when Arabic selected
+- RTL support
+- Natural Arabic messages
+- Egyptian dialect understanding (best effort)
+- Toy commands in Egyptian + MSA
+- Arabic Speech Recognition (OS provides)
+- Arabic TTS (OS voices)
+- Arabic voice selection
+- Language level per age
+- Short, kind replies for children
+- No forced English in Arabic mode
 
-The source archive includes the original app code, prepared artwork/audio assets, native wrapper, build tools, and tests. Dependencies are not bundled.
+Test phrases:
+- امسكي عربية لعبة
+- كلميني بالعربي
+- أنا زعلان
+- عايز أذاكر
+- افتحي يوتيوب
+- شغلّي وقت التركيز
+- اعملي حركة
+- امسكي دبدوب
 
-Requirements: Node 20+ / npm for the UI, Go 1.27+ for the exact native build used here. A lower Go version may work after adjusting `go.mod`, but has not been tested.
+## Age Profiles & Safety
 
-```sh
+Profiles:
+- 3-5 years
+- 6-8 years
+- 9-12 years
+- 13-17 years
+- 18+
+
+Parent/guardian chooses. Changes per age:
+- Speech style, vocabulary, toys, advice, filter strength, session length, guardian suggestion, notifications, voice
+
+Features:
+- Parent/Guardian confirmation
+- Parent Dashboard
+- Reset Profile
+- Local-only storage
+- Respect Meter
+- Mood System
+
+When abusive speech:
+- Filtered in normal mode
+- Miyu becomes sad/upset (role-play)
+- Guidance to kind speech
+- Not sent to external model
+
+## Owner Edition (Private)
+
+**Security rules:**
+- Never put raw password in source, README, logs, public Release, Actions logs
+- Use GitHub Actions Secret `MIYU_OWNER_PIN`
+- Build-time PBKDF2 or Argon2, random salt, hash only
+- Owner Edition separate from Public
+
+Owner Panel contains:
+- Owner Lab Mode
+- Experimental Toy Library
+- Diagnostics
+- Voice Controls / Full Duplex
+- Adult Profile Controls
+- Kind-language Filter Control
+- Local Debug Status
+- Export non-sensitive settings
+- Lock Panel
+- Build ID / Version
+
+Owner Lab only works if:
+- Correct PIN entered
+- 18+ mode
+- Private build
+- Build config allows
+
+Public Edition:
+- Owner Panel disabled
+- No active Owner PIN
+- No private hash
+- Cannot activate Owner Edition from public build
+
+Safety limits never disabled:
+- No sexual content for minors
+- No self-harm encouragement
+- No dangerous instructions
+- No illegal guidance
+- No theft/surveillance
+- No claiming Miyu is real human
+
+Build Owner Edition:
+```bash
+# Set secret in GitHub Actions
+# Workflow private-owner-windows.yml uses MIYU_OWNER_PIN
+# Local test (don't commit):
+MIYU_OWNER_PIN=yourpin go run ./tools/gen-owner-hash.go
+```
+
+## Voice & Duplex
+
+- Listen with user permission
+- Speak via device TTS
+- Listen while speaking (full duplex) if enabled
+- Stop on Mic Off
+- No auto-send text
+- Arabic & English
+- Audio Focus
+- Mic stops when app closed or overlay hidden (if user chooses)
+- No raw audio files saved
+- No background mic without notification + permission
+
+## Free AI Providers
+
+- Qwen 3 4B
+- Gemma 3 4B
+- Llama 3.2 3B
+- Phi-4 mini
+
+Support:
+- Ollama
+- OpenAI-compatible local endpoints
+- Localhost
+- HTTPS remote only
+- API key session-only
+- Connection test separate
+- No Camera/Screen/App data sent
+- No memories sent except when chatting
+
+## Go Backend
+
+- Goroutines, Channels, Bounded Worker Pool (2 workers)
+- HTTP client timeouts (85s), Context cancellation, Request queue
+- Structured logging (JSON lines, no secrets), Crash recovery
+- Memory limits (4MB state, 2MB response, 1MB request), Response size limits
+- API key redaction, Redirect blocking, Loopback bridge (127.0.0.1 only)
+- Origin validation, Session token (32 random bytes hex)
+- Native WebView2 routing
+- DPAPI on Windows, AES-GCM + 0600 on Linux, Keychain-like on Android (EncryptedSharedPreferences)
+- Atomic file writes (.tmp + rename), Backup/Restore via export
+
+## Themes, Plugins, UI
+
+- Light, Dark, System, High Contrast, Reduced Motion
+- Child-friendly, Teen, Adult Owner themes
+- Plugin interface safe, local only, permissions
+- Plugins cannot read API keys, Camera/Mic without permission
+- Plugin Manager, Theme Manager pages
+
+Phone design:
+- Floating bubble, Radial quick menu, Drag handles, Mood ring, Play/Mic/Open/Focus/Hide/Settings/Parent lock
+
+Desktop design:
+- Sidebar, Companion Stage, Chat, Play Lab, Focus Room, Memories, Settings, Owner Admin, System Tray
+
+## Vodafone Cash Support
+
+Support card shows `01027653109` with:
+- No Payment API
+- No auto-transfer
+- No Wallet PIN storage
+- No payment data storage
+- Copy button, Open Phone button
+- Verify number alert
+- Children need guardian permission
+- No financial data in logs/exports
+
+## Auto Update
+
+- HTTPS manifest only
+- SHA256 verification
+- Release Notes
+- Version comparison
+- Redirect blocking
+- No execution of unsigned file
+- Windows signed release when cert available
+- Android Play Store flow, Linux package notes, iOS TestFlight/App Store flow
+
+If no real signature, update shows need for signed Release, not claiming full auto-updater.
+
+## Releases
+
+1. Public Windows: Miyu-Windows.zip, Miyu.exe, Miyu-Portable.html, README, LICENSES, SHA256SUMS.txt
+2. Public Linux: AppImage, .deb, README-Linux.md, SHA256SUMS.txt
+3. Public Android: APK (test), AAB (store), README-Android.md
+4. iOS: No fake IPA, Xcode project, TestFlight needs signing
+5. Private Owner Windows: Miyu-Owner-Windows.zip, Owner-Portable.html, OWNER-ADMIN-GUIDE.txt (NOT public)
+6. Private Owner Android: APK/AAB separate, PIN from Secret, NOT public
+
+## GitHub Actions Matrix
+
+- public-windows-release.yml (windows-latest, Node, Go, build exe, zip, checksum, artifact, Release)
+- public-linux-release.yml (ubuntu-latest, AppImage, deb, checksum)
+- public-android-release.yml (ubuntu-latest, Java, Gradle, APK/AAB)
+- private-owner-windows.yml (windows-latest, uses MIYU_OWNER_PIN secret, PBKDF2 hash, private artifact)
+- private-owner-android.yml (ubuntu-latest, owner build)
+
+Public workflows never use Owner secret.
+
+## Testing
+
+```bash
+npm ci
+npm run build
+npm run build:portable
+npm test
+npm run test:proxy
+# Go tests
+cd desktop && go test -v .
+# Windows native build
+# Linux AppImage build
+# Android debug APK
+# iOS project validation
+```
+
+Covered:
+- Arabic text, Arabic speech fallback
+- Floating overlay permission, drag/resize, hide/show
+- App launch Intent, Mic permission, Camera remains off
+- Owner PIN success/failure, Owner vs Public
+- API key persistence, DPAPI/local encryption, Crash recovery
+- Release checksum, Mobile sizes, Tablet, Desktop responsive
+
+If Windows/Android not tested physically, noted in TESTING.md.
+
+## Documentation
+
+- README.md (this)
+- START HERE.txt
+- TESTING.md
+- THIRD-PARTY-NOTICES.txt
+- README-Windows.md
+- README-Linux.md
+- README-Android.md
+- README-iOS.md
+- OWNER-ADMIN-GUIDE.txt (private)
+- Release Notes
+
+## Final Rules
+
+- Don't just edit browser version
+- Must build Miyu.exe really
+- Don't use old Miyu.exe in new Release
+- No Release without Assets
+- No Owner PIN in source/logs
+- No Owner ZIP to public repo
+- No password repetition in response
+- No GitHub tokens requested
+- No Merge before Release complete
+- No closing PR early
+- Don't claim Release done if not in GitHub Releases
+
+## Build & Modify Source
+
+```bash
 npm ci
 npm run dev
-```
-
-The Vite preview binds to `0.0.0.0:5173`. For a production web bundle:
-
-```sh
 npm run build
-```
-
-Create the fully embedded HTML and prepare the native UI:
-
-```sh
 npm run build:portable
-```
-
-On Windows, with Go installed:
-
-```sh
+# Windows (needs Go, on Windows)
 npm run package:win
-```
-
-Cross-compile from Linux/macOS:
-
-```sh
+# Cross-compile from Linux
 npm run build:portable
 cd desktop
 go run ./resourcegen
-GOOS=windows GOARCH=amd64 CGO_ENABLED=0 go build -trimpath -ldflags='-s -w -H windowsgui' -o ../deliverables/Miyu.exe .
+GOOS=windows GOARCH=amd64 CGO_ENABLED=0 go build -trimpath -ldflags='-s -w -H windowsgui' -o ../Miyu.exe .
 ```
 
-Tests:
+## Licenses
 
-```sh
-npx playwright install --with-deps chromium
-# Keep the Vite preview running on port 5173 first:
-npm test
-npm run test:proxy
-```
-
-`tools/prepare_faces.py` is an optional art-processing helper (Pillow, NumPy, OpenCV). Prepared face frames are already included; it is not needed to run the app or compile the UI.
-
-## Credits & rights
-
-The character is an original AI-generated adaptation of the reference you supplied. Scenery and studio voice clips are AI-generated; motion, interfaces, and expression-frame processing are implemented in code. No commercial-quality rig or AAA asset pipeline is claimed.
-
-Fonts: Manrope and Lora (SIL Open Font License). Icons: Lucide (ISC, with Feather portions under MIT). Windows wrapper: go-webview2, go-winloader, and Go's Windows support libraries. The WebView2 runtime itself is supplied by Microsoft, not bundled. Required attribution and licenses are in `licenses/` and `THIRD-PARTY-NOTICES.txt`.
-
-Before commercial redistribution, verify rights to the supplied reference and applicable terms for generated assets. Third-party software retains its original licenses.
+Fonts: Manrope, Lora (OFL)
+Icons: Lucide (ISC)
+Windows wrapper: go-webview2, go-winloader, Go sys
+WebView2 runtime by Microsoft, not bundled
+See licenses/ and THIRD-PARTY-NOTICES.txt

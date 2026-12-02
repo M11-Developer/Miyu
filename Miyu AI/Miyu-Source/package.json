@@ -1,23 +1,35 @@
 {
   "name": "miyu-companion",
-  "version": "1.1.0",
+  "version": "1.2.6",
   "private": true,
-  "description": "Miyu — an animated desktop companion with local-first privacy and optional model connections.",
-  "author": "Miyu Studio",
-  "license": "UNLICENSED",
+  "description": "Miyu — an animated multi-platform companion (Windows / Linux / macOS native, Android native, iOS companion, portable HTML fallback) with local-first privacy and optional model connections.",
+  "author": "M11 Developer",
+  "license": "MIT",
   "scripts": {
     "dev": "vite --host 0.0.0.0",
     "build": "vite build",
     "build:portable": "node tools/build-portable.mjs",
     "test": "node tests/functional.mjs",
+    "test:proxy": "cd desktop && go test -v .",
+    "test:all": "npm run test:proxy && npm test",
     "package:win": "node tools/build-portable.mjs && cd desktop && go run ./resourcegen && go build -trimpath -ldflags=\"-s -w -H windowsgui\" -o ../deliverables/Miyu.exe .",
-    "test:proxy": "cd desktop && go test -v ."
+    "build:linux": "npm run build && npm run build:portable && cd desktop && go build -trimpath -ldflags=\"-s -w\" -o ../Miyu-Linux-x86_64 .",
+    "build:mac": "npm run build && npm run build:portable && cd desktop && go build -trimpath -ldflags=\"-s -w\" -o ../Miyu-macOS .",
+    "build:all": "npm ci && npm run build && npm run build:portable"
   },
   "dependencies": {
-    "lucide": "^0.468.0"
+    "@gltf-transform/cli": "^4.5.1",
+    "electron": "^45.6.0",
+    "electron-builder": "^26.18.0",
+    "lucide": "^0.468.0",
+    "playwright-core": "^1.65.2",
+    "sharp": "^0.35.6",
+    "three": "^0.187.0"
   },
   "devDependencies": {
     "@playwright/test": "^1.56.0",
+    "@sparticuz/chromium": "^158.0.0",
+    "esbuild": "^0.28.2",
     "vite": "^6.1.0"
   }
 }

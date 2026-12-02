@@ -1,0 +1,17 @@
+Miyu 1.2.6 validation summary
+
+Local checks completed:
+- npm run build: passed.
+- npm run build:portable: passed; single-file portable is approximately 13.65 MB and embeds both GLB models.
+- npm test: 24 functional checks passed, including portable with external network blocked.
+- tools/qa-avatar.mjs: all checks passed for Studio and user-supplied rigged model, including clips, reactions, idle/rest/sleep/wake, toy, portrait, look preview, speech motion, and 2D fallback.
+- git diff --check: passed.
+- Go compiler bootstrap: go1.22.12 available.
+- Android SDK local components verified: JDK 17, build-tools 34.0.0 and 36.1.0, Android platforms 34 and 37.0, platform-tools 35.0.2.
+
+Platform build limitations in this sandbox:
+- Gradle distributions and Android Maven/Google SDK endpoints are unavailable here. The Android public release workflow installs Gradle and the Android SDK on a GitHub-hosted runner; its CI result is required before claiming APK/AAB success.
+- Windows/macOS binaries require the corresponding GitHub-hosted runners. This environment cannot execute those native binaries.
+- The iOS workflow validates source and project metadata; no IPA is published without Apple signing credentials.
+
+This file records local validation only; it does not claim that remote release workflows have passed. Consult the GitHub Actions runs and their attached verification reports for native platform builds.

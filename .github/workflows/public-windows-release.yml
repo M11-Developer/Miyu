@@ -12,7 +12,7 @@ on:
       - 'index.html'
       - 'vite.config.js'
       - 'README-Windows.md'
-      - 'RELEASE-NOTES-1.2.5.md'
+      - 'RELEASE-NOTES-1.2.6.md'
       - '.github/workflows/public-windows-release.yml'
   workflow_dispatch:
 
@@ -57,14 +57,14 @@ jobs:
           go mod tidy -v
           cat go.mod
 
-      - name: Generate Windows resources (icon, manifest, version info 1.2.5)
+      - name: Generate Windows resources (icon, manifest, version info 1.2.6)
         working-directory: desktop
         run: go run ./resourcegen
 
       - name: Build Miyu.exe (WebView2 native shell, embedded UI)
         working-directory: desktop
         run: |
-          go build -trimpath -ldflags="-s -w -H windowsgui -X main.AppVersion=1.2.5 -X main.BuildChannel=public -X main.ownerBuildID=public-${{ github.sha }}" -o ../Miyu.exe .
+          go build -trimpath -ldflags="-s -w -H windowsgui -X main.AppVersion=1.2.6 -X main.BuildChannel=public -X main.ownerBuildID=public-${{ github.sha }}" -o ../Miyu.exe .
           if (!(Test-Path ../Miyu.exe)) { throw "Miyu.exe was not produced" }
           Get-Item ../Miyu.exe | Select-Object Name, Length
 
@@ -86,7 +86,7 @@ jobs:
           "SHA256(Miyu.exe) = $hash" | Out-File -Append PE32-VERIFICATION.txt
           "Size(bytes)     = $($bytes.Length)" | Out-File -Append PE32-VERIFICATION.txt
           "PE magic        = 0x20B (PE32+ 64-bit)" | Out-File -Append PE32-VERIFICATION.txt
-          "Build version   = 1.2.5" | Out-File -Append PE32-VERIFICATION.txt
+          "Build version   = 1.2.6" | Out-File -Append PE32-VERIFICATION.txt
           Get-Content PE32-VERIFICATION.txt
 
       - name: Assemble deliverables (README, LICENSE, notices, portable fallback)
@@ -102,7 +102,7 @@ jobs:
           Copy-Item "START HERE.txt" deliverables/ -Force
           if (Test-Path licenses) { Copy-Item licenses deliverables/licenses -Recurse -Force }
           if (Test-Path PE32-VERIFICATION.txt) { Copy-Item PE32-VERIFICATION.txt deliverables/ -Force }
-          Copy-Item RELEASE-NOTES-1.2.5.md deliverables/ -Force
+          Copy-Item RELEASE-NOTES-1.2.6.md deliverables/ -Force
           Get-ChildItem -Recurse deliverables | Select-Object FullName, Length
 
       - name: Create Miyu-Windows.zip
@@ -124,7 +124,7 @@ jobs:
         shell: pwsh
         run: |
           Remove-Item SHA256SUMS.txt -ErrorAction SilentlyContinue
-          $files = @("Miyu.exe", "Miyu-Windows.zip", "deliverables/Miyu-Portable.html", "deliverables/README-Windows.md", "deliverables/RELEASE-NOTES-1.2.5.md")
+          $files = @("Miyu.exe", "Miyu-Windows.zip", "deliverables/Miyu-Portable.html", "deliverables/README-Windows.md", "deliverables/RELEASE-NOTES-1.2.6.md")
           foreach ($f in $files) {
             if (Test-Path $f) {
               $h = (Get-FileHash $f -Algorithm SHA256).Hash.ToLower()
@@ -144,13 +144,13 @@ jobs:
           $lines += (Get-Item Miyu.exe, Miyu-Windows.zip -ErrorAction SilentlyContinue | ForEach-Object { "$($_.Name)  $($_.Length) bytes" })
           $content = ($lines -join "`n") -replace "%","%25" -replace "`r",""
           $escaped = $content -replace "`n","%0A"
-          Write-Host "::notice title=Windows-1.2.5-assets::$escaped"
+          Write-Host "::notice title=Windows-1.2.6-assets::$escaped"
 
       - name: Compute release tag
         id: tag
         shell: bash
         run: |
-          BASE="v1.2.5-windows-${GITHUB_RUN_NUMBER}"
+          BASE="v1.2.6-windows-${GITHUB_RUN_NUMBER}"
           TAG="$BASE"
           if git ls-remote --tags origin "refs/tags/$TAG" | grep -q "refs/tags/$TAG"; then
             TAG="$BASE-${GITHUB_RUN_ATTEMPT}"
@@ -173,11 +173,11 @@ jobs:
           if-no-files-found: error
           retention-days: 30
 
-      - name: Create GitHub Release v1.2.5 (Windows)
+      - name: Create GitHub Release v1.2.6 (Windows)
         uses: softprops/action-gh-release@v2
         with:
           tag_name: ${{ steps.tag.outputs.tag }}
-          name: Miyu Windows Public v1.2.5 (${{ steps.tag.outputs.tag }})
+          name: Miyu Windows Public v1.2.6 (${{ steps.tag.outputs.tag }})
           fail_on_unmatched_files: true
           files: |
             Miyu.exe
@@ -187,9 +187,9 @@ jobs:
             zip-contents.txt
             deliverables/Miyu-Portable.html
             deliverables/README-Windows.md
-            deliverables/RELEASE-NOTES-1.2.5.md
+            deliverables/RELEASE-NOTES-1.2.6.md
           body: |
-            ## Miyu for Windows — v1.2.5 (native desktop, primary)
+            ## Miyu for Windows — v1.2.6 (native desktop, primary)
 
             Built on a GitHub-hosted `windows-latest` runner from commit `${{ github.sha }}`.
 

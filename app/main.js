@@ -1,9 +1,10 @@
 import './style.css';
-import {createIcons, Cat, House, Palette, Coffee, BookHeart, SlidersHorizontal, ShieldCheck, ArrowUpRight, Sparkles, Sun, ChevronDown, MonitorDown, Flower2, Aperture, Maximize2, X, Minimize2, MicOff, Mic, CameraOff, Camera, Volume2, VolumeX, Pin, PinOff, PictureInPicture2, Hand, Heart, Wind, Music2, Timer, AudioLines, Ellipsis, Plug, FileDown, Trash2, ArrowUp, ArrowRight, LockKeyhole, Leaf, Check, Download, Play, Pause, RotateCcw, Moon, CloudRain, CircleHelp, Info, Save, Square, ChevronRight, MessageCircle, Settings2, BookOpen, Keyboard, Monitor, LoaderCircle, ExternalLink, HeartHandshake, CircleCheck, Eye, Waves, Plus, Copy, Phone, Settings, Puzzle, Smile, Zap, ShieldAlert, Crown, FlaskConical, Mic2, Volume1, Bug, Lock} from 'lucide';
+import {createIcons, Brain, Cat, House, Palette, Coffee, BookHeart, SlidersHorizontal, ShieldCheck, ArrowUpRight, Sparkles, Sun, ChevronDown, MonitorDown, Flower2, Aperture, Maximize2, X, Minimize2, MicOff, Mic, CameraOff, Camera, Volume2, VolumeX, Pin, PinOff, PictureInPicture2, Hand, Heart, Wind, Music2, Timer, AudioLines, Ellipsis, Plug, FileDown, Trash2, ArrowUp, ArrowRight, LockKeyhole, Leaf, Check, Download, Play, Pause, RotateCcw, Moon, CloudRain, CircleHelp, Info, Save, Square, ChevronRight, MessageCircle, Settings2, BookOpen, Keyboard, Monitor, LoaderCircle, ExternalLink, HeartHandshake, CircleCheck, Eye, Waves, Plus, Copy, Phone, Settings, Puzzle, Smile, Zap, ShieldAlert, Crown, FlaskConical, Mic2, Volume1, Bug, Lock} from 'lucide';
 import {MiyuAvatar} from './avatar.js';
+import {MiyuAvatar3D} from './avatar3d.js';
 import {MiyuAudio} from './audio.js';
 
-const ICONS={Cat,House,Palette,Coffee,BookHeart,SlidersHorizontal,ShieldCheck,ArrowUpRight,Sparkles,Sun,ChevronDown,MonitorDown,Flower2,Aperture,Maximize2,X,Minimize2,MicOff,Mic,CameraOff,Camera,Volume2,VolumeX,Pin,PinOff,PictureInPicture2,Hand,Heart,Wind,Music2,Timer,AudioLines,Ellipsis,Plug,FileDown,Trash2,ArrowUp,ArrowRight,LockKeyhole,Leaf,Check,Download,Play,Pause,RotateCcw,Moon,CloudRain,CircleHelp,Info,Save,Square,ChevronRight,MessageCircle,Settings2,BookOpen,Keyboard,Monitor,LoaderCircle,ExternalLink,HeartHandshake,CircleCheck,Eye,Waves,Plus,Copy,Phone,Settings,Puzzle,Smile,Zap,ShieldAlert,Crown,FlaskConical,Mic2,Volume1,Bug,Lock};
+const ICONS={Brain,Cat,House,Palette,Coffee,BookHeart,SlidersHorizontal,ShieldCheck,ArrowUpRight,Sparkles,Sun,ChevronDown,MonitorDown,Flower2,Aperture,Maximize2,X,Minimize2,MicOff,Mic,CameraOff,Camera,Volume2,VolumeX,Pin,PinOff,PictureInPicture2,Hand,Heart,Wind,Music2,Timer,AudioLines,Ellipsis,Plug,FileDown,Trash2,ArrowUp,ArrowRight,LockKeyhole,Leaf,Check,Download,Play,Pause,RotateCcw,Moon,CloudRain,CircleHelp,Info,Save,Square,ChevronRight,MessageCircle,Settings2,BookOpen,Keyboard,Monitor,LoaderCircle,ExternalLink,HeartHandshake,CircleCheck,Eye,Waves,Plus,Copy,Phone,Settings,Puzzle,Smile,Zap,ShieldAlert,Crown,FlaskConical,Mic2,Volume1,Bug,Lock};
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const ic=n=>`<i data-lucide="${n}"></i>`;
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -11,7 +12,7 @@ const id=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 const icons=()=>createIcons({icons:ICONS,attrs:{'stroke-width':1.7}});
 const native=!!window.__MIYU_DESKTOP__;
 const isOwnerBuild=!!window.__MIYU_OWNER_BUILD__;
-const appVersion=window.__MIYU_VERSION__||'1.2.0';
+const appVersion=window.__MIYU_VERSION__||'1.2.6';
 const sceneNames={room:'Sakura room',garden:'Moonlit garden',studio:'Dream studio'};
 const sceneNotes={room:'A sunlit place to simply be.',garden:'For the beautifully quiet hours.',studio:'A little daydream in soft pink.'};
 const sceneImages={room:'/assets/room-thumb.webp',garden:'/assets/garden-thumb.webp'};
@@ -38,9 +39,9 @@ const RUDE_WORDS=[
   'fuck','shit','bitch','asshole','idiot','stupid','dumb','moron','نصاب','كلب','غبي','غبيه','حمار','حمقاء','اهبل','أهبل','خرا','كس','شرموط','يلعن','تباً','تبا','زبالة','وسخ','وسخه'
 ];
 const welcome=()=>({id:id(),role:'assistant',content:'Hey, you. ♡\nI saved you a little spot by the window. No rush, no expectations.\n\nHow has your day been?',at:Date.now(),studio:true});
-const defaults=()=>({version:3,prefs:{scene:'room',palette:'rose',motion:65,zoom:188,animate:true,tracking:true,particles:true,reduced:matchMedia('(prefers-reduced-motion: reduce)').matches,muted:false,volume:65,ambient:'none',ambientVolume:35,speakReplies:false,duplex:true,voice:'',theme:'light',highContrast:false,childTheme:false},profile:{age:null,language:'ar',guardian:false,completed:false},game:{toy:null,toyLabel:'',toyEmoji:'',respect:100,mood:'cozy',lastToyAt:null,history:[]},connection:{provider:'preview',endpoint:'http://localhost:11434',model:'qwen3:4b',verified:false},messages:[welcome()],memories:[],focus:{minutes:25,remaining:1500,running:false,end:null,task:'',sessions:0},plugins:[],owner:{unlocked:false,labMode:false,filterControl:true}});
+const defaults=()=>({version:4,prefs:{scene:'room',palette:'rose',motion:65,zoom:112,avatarModel:'studio',animate:true,tracking:true,particles:true,avatar3d:true,reduced:matchMedia('(prefers-reduced-motion: reduce)').matches,muted:false,volume:65,ambient:'none',ambientVolume:35,speakReplies:false,duplex:true,voice:'',theme:'light',highContrast:false,childTheme:false},profile:{age:null,language:'ar',guardian:false,completed:false},game:{toy:null,toyLabel:'',toyEmoji:'',respect:100,mood:'cozy',lastToyAt:null,history:[]},connection:{provider:'preview',endpoint:'http://localhost:11434',model:'qwen3:4b',verified:false},messages:[welcome()],memories:[],focus:{minutes:25,remaining:1500,running:false,end:null,task:'',sessions:0},plugins:[],owner:{unlocked:false,labMode:false,filterControl:true}});
 let state=defaults(), avatar, audio, apiKey='', currentTab='connection', currentModal='', modalCleanup=null, modalFocus=null;
-let saveTimeout, busy=false, chatController=null, cameraStream=null, cameraGeneration=0, recognition=null, micOn=false, cameraOn=false, pinned=false, compact=false, immersive=false, bubbleTimeout, nativeSaving=false;
+let saveTimeout, busy=false, chatController=null, cameraStream=null, cameraGeneration=0, recognition=null, micOn=false, cameraOn=false, pinned=false, compact=false, immersive=false, bubbleTimeout, nativeSaving=false, typingTimeout;
 let ownerUnlocked=false;
 
 async function loadState(){
@@ -48,21 +49,25 @@ async function loadState(){
     const raw=native&&window.miyuLoad?await window.miyuLoad():(localStorage.getItem(STORE)||localStorage.getItem('miyu.companion.v1'));
     if(!raw)return;
     const saved=typeof raw==='string'?JSON.parse(raw):raw;
-    if(![1,2,3].includes(saved.version))return;
+    if(![1,2,3,4].includes(saved.version))return;
     const base=defaults();
-    state={...base,...saved,version:3,prefs:{...base.prefs,...saved.prefs},profile:{...base.profile,...saved.profile},game:{...base.game,...saved.game},connection:{...base.connection,...saved.connection},focus:{...base.focus,...saved.focus},owner:{...base.owner,...(saved.owner||{})}};
+    state={...base,...saved,version:4,prefs:{...base.prefs,...saved.prefs},
+profile:{...base.profile,...saved.profile},game:{...base.game,...saved.game},connection:{...base.connection,...saved.connection},focus:{...base.focus,...saved.focus},owner:{...base.owner,...(saved.owner||{})}};
     state.messages=Array.isArray(saved.messages)?saved.messages.filter(m=>m&&['user','assistant','error'].includes(m.role)&&typeof m.content==='string').slice(-120).map(m=>({...m,id:/^[a-z\d]+$/i.test(m.id)?m.id:id(),content:m.content.slice(0,16000)})):[welcome()];
     if(!state.messages.length)state.messages=[welcome()];
     state.memories=Array.isArray(saved.memories)?saved.memories.filter(m=>m&&typeof m.text==='string').slice(0,60).map(m=>({...m,id:/^[a-z\d]+$/i.test(m.id)?m.id:id(),text:m.text.slice(0,500)})):[];
     if(!sceneNames[state.prefs.scene])state.prefs.scene='room';
     if(!['rose','lilac','peach'].includes(state.prefs.palette))state.prefs.palette='rose';
+    if(!['studio','designer'].includes(state.prefs.avatarModel))state.prefs.avatarModel='studio';
+    state.prefs.avatar3d=saved.prefs?.avatar3d!==false;
     if(!['preview','ollama','compatible'].includes(state.connection.provider))state.connection.provider='preview';
     if(!['ar','en'].includes(state.profile.language))state.profile.language='ar';
     if(state.profile.age!==null&&state.profile.age!=='adult')state.profile.age=Math.min(18,Math.max(3,Number(state.profile.age)||8));
     if(state.game?.toy&&!TOYS.some(t=>t.key===state.game.toy.key))state.game.toy=null;
     const savedRespect=Number(state.game.respect);state.game.respect=Number.isFinite(savedRespect)?Math.min(100,Math.max(0,savedRespect)):100;
     state.prefs.duplex=state.prefs.duplex!==false;
-    state.prefs.zoom=Math.min(230,Math.max(95,Number(state.prefs.zoom)||188));
+    if(saved.version<4&&Number(saved.prefs?.zoom)===188)state.prefs.zoom=112;
+    state.prefs.zoom=Math.min(230,Math.max(95,Number(state.prefs.zoom)||112));
     state.prefs.motion=Math.min(100,Math.max(0,Number(state.prefs.motion)||0));
     state.prefs.volume=Math.min(100,Math.max(0,Number(state.prefs.volume)||0));
     state.connection.verified=false;
@@ -112,7 +117,7 @@ function applyPrefs(){
   $('#moment-art').style.backgroundImage=p.scene==='studio'?'linear-gradient(115deg,#f0e7dd,#e5d2de)':`linear-gradient(0deg,#f3eee5 3%,#f3eee5f2 37%,#f6eee840 100%),url("${sceneImages[p.scene]}")`;
   $('#particle-field').style.display=p.particles&&!p.reduced?'':'none';
   const audioBtn=$('#audio-button');audioBtn.innerHTML=ic(p.muted?'volume-x':'volume-2')+`<span>${p.muted?'Sound off':'Sound on'}</span>`;audioBtn.setAttribute('aria-label',p.muted?'Unmute audio':'Mute all audio');audioBtn.setAttribute('aria-pressed',String(p.muted));
-  if(avatar)avatar.configure({motion:p.motion/100,zoom:p.zoom/100,animate:p.animate,tracking:p.tracking,reduced:p.reduced,palette:p.palette});audio?.update(p);$('#memory-count').textContent=state.memories.length;
+  if(avatar)avatar.configure({motion:p.motion/100,zoom:p.zoom/100,animate:p.animate,tracking:p.tracking,reduced:p.reduced,palette:p.palette,scene:p.scene});audio?.update(p);$('#memory-count').textContent=state.memories.length;
   updateProfileUI();updateToyUI();
   $('#sound-tile-status').innerHTML=(p.ambient==='none'?'Find your ambience':p.muted?'Ambience muted':p.ambient==='rain'?'Soft rain is playing':'A gentle breeze is playing')+' '+ic('arrow-up-right');
   icons();
@@ -154,6 +159,7 @@ function animateToy(toy,source='typed'){
 function updateToyUI(){
   const toy=state.game?.toy, placeholder=$('#toy-placeholder'),generated=$('#generated-toy'),emoji=$('#toy-emoji'),label=$('#toy-label'),action=$('#toy-action-label'),input=$('#toy-input');
   if(!placeholder||!generated)return;
+  avatar?.setToy?.(toy?toy.emoji:null);
   placeholder.hidden=!!toy;generated.hidden=!toy;
   if(toy){emoji.textContent=toy.emoji;label.textContent=preferredArabic()?toy.ar:toy.label;action.textContent=preferredArabic()?`ميوي تلعب بـ ${toy.ar} — حركة مرحة!`:`Miyu is playing with ${toy.label.toLowerCase()} — wiggle wiggle!`;}
   else action.textContent=preferredArabic()?'في انتظار فكرة مرحة…':'Waiting for a playful idea…';
@@ -211,14 +217,46 @@ function showBubble(text,ms=5500){
 }
 function reaction(action){
   avatar?.react(action);
-  const reactions={hello:['There you are. ♡','Happy to see you'],pat:['A little kindness goes a long way. ♡','Feeling appreciated'],cheer:['One small step still counts.','Cheering you on'],rest:['Breathe in. Let the world wait.','Taking it slow'],dance:['A little happy dance, just because!','Feeling playful'],focus:['One thing at a time. You’ve got this.','Quiet company'],hold:['Wiggle wiggle! 🎈','Playing with toys']};
+  const reactions={hello:['There you are. ♡','Happy to see you'],pat:['A little kindness goes a long way. ♡','Feeling appreciated'],cheer:['One small step still counts.','Cheering you on'],rest:['Breathe in. Let the world wait.','Taking it slow'],dance:['A little happy dance, just because!','Feeling playful'],focus:['One thing at a time. You’ve got this.','Quiet company'],hold:['Wiggle wiggle! 🎈','Playing with toys'],think:['Hmm… let me think about that.','Thinking it through'],surprise:['Oh! That’s a lovely surprise. ♡','A little surprised'],sleep:['A tiny nap… zzz','Dozing off'],sad:['I’m here. We can take it slow.','Feeling a little blue']};
   const [bubble,mood]=reactions[action]||reactions.hello;
   showBubble(bubble,action==='rest'?10000:6500);$('#mood-label').textContent=mood;
   setTimeout(()=>{if($('#mood-label').textContent===mood)$('#mood-label').textContent='Feeling cozy';},9000);
   $$('.interaction-row button').forEach(b=>b.classList.toggle('active',b.dataset.reaction===action));setTimeout(()=>$$('.interaction-row button').forEach(b=>b.classList.remove('active')),1700);
-  if(['pat','cheer','dance','hold'].includes(action)&&!state.prefs.reduced)hearts();
-  if(action==='dance')audio?.chime();else audio?.play(action);
+  if(['pat','cheer','dance','hold','surprise'].includes(action)&&!state.prefs.reduced)hearts();
+  if(action==='dance'||action==='surprise')audio?.chime();else audio?.play(action);
   if(action==='rest')openBreathing();
+}
+function reactionFor(text){
+  const s=String(text||'').toLocaleLowerCase('ar');
+  if(/surprise|wow|amazing|omg|مدهش|رائع|يااه|سبحان/.test(s))return 'surprise';
+  if(/sorry|sad|miss you|lonely|آسف|اسف|حزين|زعلان|متضايق|وحيد/.test(s))return 'sad';
+  if(/congrat|well done|proud|great job|مبروك|أحسنت|احسنت|فخور/.test(s))return 'cheer';
+  if(/dance|music|رقص|موسيقى|اغنية|أغنية/.test(s))return 'dance';
+  if(/maybe|perhaps|hmm|wonder|think|ربما|أظن|اظن|تفكير|ممكن/.test(s))return 'think';
+  return 'hello';
+}
+function canUseWebGL(){try{return !!document.createElement('canvas').getContext('webgl2');}catch{return false;}}
+function avatarOptions(){const p=state.prefs;return {motion:p.motion/100,zoom:p.zoom/100,animate:p.animate,tracking:p.tracking,reduced:p.reduced,palette:p.palette,scene:p.scene,modelUrl:p.avatarModel==='designer'?'./assets/miyu-user-rigged.glb':'./assets/miyu.glb'};}
+function bindCanvas(){
+  const canvas=$('#avatar-canvas');if(!canvas)return;
+  canvas.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();reaction('pat');}};
+  canvas.onclick=avatar?.mode==='3d'?null:()=>reaction('pat');
+}
+function mountAvatar(force2d=false){
+  try{avatar?.dispose?.();}catch{}
+  const old=$('#avatar-canvas'),canvas=old.cloneNode(false);old.replaceWith(canvas);
+  const use3d=!force2d&&state.prefs.avatar3d!==false&&canUseWebGL();
+  if(use3d){
+    const a=new MiyuAvatar3D(canvas,avatarOptions());
+    a.onPat=()=>reaction('pat');
+    avatar=a;
+    a.ready.then(()=>{if(avatar===a&&currentModal==='personalize')updateLookPreview();}).catch(e=>{console.warn('3D character unavailable, using the 2D character:',e);if(avatar===a)mountAvatar(true);});
+  }else{
+    avatar=new MiyuAvatar(canvas,avatarOptions());
+    avatar.ready.catch(e=>{console.error('Avatar loading:',e);toast('The character artwork could not load. Try reopening the app.','info',6500);});
+  }
+  document.body.classList.toggle('avatar-3d',avatar?.mode==='3d');
+  bindCanvas();updateToyUI();
 }
 function hearts(){
   for(let i=0;i<5;i++){const e=document.createElement('span');e.className='reaction-heart';e.textContent=i%2?'♡':'✧';e.style.left=(47+Math.random()*27)+'%';e.style.top=(24+Math.random()*25)+'%';e.style.setProperty('--dx',(Math.random()*80-40)+'px');e.style.animationDelay=i*.1+'s';$('#particle-field').append(e);setTimeout(()=>e.remove(),2500);}
@@ -312,7 +350,7 @@ async function sendMessage(text){
       finally{clearTimeout(timer);}
     }
     reply=cleanModelText(reply);
-    state.messages.push({id:id(),role:'assistant',content:reply,at:Date.now()});avatar?.react('hello');audio?.speak(reply);
+    state.messages.push({id:id(),role:'assistant',content:reply,at:Date.now()});avatar?.react(reactionFor(reply));audio?.speak(reply);
   }catch(error){
     if(chatController.signal.aborted){toast(chatController.signal.reason==='timeout'?'The model took too long. You can try again.':'Reply stopped.','square');}
     else{
@@ -335,10 +373,20 @@ function openScenes(){
   openModal('Somewhere you can simply be.','A change of scenery. A different kind of quiet.',`<div class="scene-options">${Object.keys(sceneNames).map(scene=>`<button class="scene-option ${state.prefs.scene===scene?'selected':''}" data-scene-select="${scene}">${sceneImages[scene]?`<img src="${sceneImages[scene]}" alt="${sceneNames[scene]}">`:'<div class="studio-thumbnail">✧</div>'}${state.prefs.scene===scene?`<span class="selected-check">${ic('check')}</span>`:''}<strong>${sceneNames[scene]}</strong><small>${sceneNotes[scene]}</small></button>`).join('')}</div><div class="divider"></div>${toggle('particles','A little atmosphere','Soft drifting petals and little points of light.')}`,{name:'scenes',footer:`<small>Original scenery, available offline.</small>${button('This feels like home','close-modal',true,'check')}`});
 }
 function openPersonalize(){
-  openModal('Perfectly, a little more you.','Her signature look. Your own little touches.',`<div class="personalize-layout"><div class="look-preview"><img id="look-preview-image" src="/assets/miyu.webp" alt="Miyu’s signature cardigan outfit"><div class="look-label">The signature cardigan<small>One look · three gentle palettes</small></div></div><div><h3 class="subheading">A shade of your own</h3><p class="sub-description">Subtle color accents, same familiar Miyu.</p><div class="palette-options">${[['rose','Petal pink','#e4b4bd'],['lilac','Soft lilac','#c4b4dc'],['peach','Peach cream','#e6bda6']].map(([key,name,color])=>`<button class="palette-button ${state.prefs.palette===key?'selected':''}" data-palette="${key}"><span class="palette-swatch" style="background:${color}"></span>${name}</button>`).join('')}</div>${range('zoom','A little closer',95,230)}${range('motion','Animation softness',0,100)}<div class="motion-grid">${toggle('animate','Idle animation')}${toggle('tracking','Follow your cursor')}${toggle('particles','Drifting petals')}${toggle('reduced','Reduced motion')}</div></div></div><div class="divider"></div><div class="setting-row"><div><strong>Your interface, your light</strong><small>Choose the atmosphere around her room.</small></div><div class="button-row"><button class="button ${state.prefs.theme==='light'?'primary':''}" data-theme-select="light">${ic('sun')} Day</button><button class="button ${state.prefs.theme==='dark'?'primary':''}" data-theme-select="dark">${ic('moon')} Night</button><button class="button ${state.prefs.theme==='high-contrast'?'primary':''}" data-theme-select="high-contrast">${ic('eye')} High Contrast</button></div></div><div class="setting-row"><div><strong>Themes by age</strong><small>Child-friendly, Teen, Adult Owner</small></div><div class="button-row"><button class="button ${state.prefs.theme==='child'?'primary':''}" data-theme-select="child">${ic('smile')} Child</button><button class="button ${state.prefs.theme==='teen'?'primary':''}" data-theme-select="teen">${ic('zap')} Teen</button><button class="button ${state.prefs.theme==='adult'?'primary':''}" data-theme-select="adult">${ic('crown')} Adult</button></div></div>`,{name:'personalize',size:'wide',footer:`<small>Changes save automatically on this device.</small>${button('Lovely. All done.','close-modal',true,'check')}`});
+  openModal('Perfectly, a little more you.','Her signature look. Your own little touches.',`<div class="personalize-layout"><div class="look-preview"><img id="look-preview-image" src="/assets/miyu.webp" alt="Miyu’s signature cardigan outfit"><div class="look-label"><span id="look-model-title">The signature cardigan</span><small id="look-model-note">One look · three gentle palettes</small></div></div><div><h3 class="subheading">A shade of your own</h3><p class="sub-description">Subtle color accents, same familiar Miyu.</p><div class="palette-options">${[['rose','Petal pink','#e4b4bd'],['lilac','Soft lilac','#c4b4dc'],['peach','Peach cream','#e6bda6']].map(([key,name,color])=>`<button class="palette-button ${state.prefs.palette===key?'selected':''}" data-palette="${key}"><span class="palette-swatch" style="background:${color}"></span>${name}</button>`).join('')}</div>${range('zoom','A little closer',95,230)}${range('motion','Animation softness',0,100)}<div class="form-field"><label for="avatar-model-choice">Character model</label><select id="avatar-model-choice" data-pref="avatarModel"><option value="studio" ${state.prefs.avatarModel==='studio'?'selected':''}>Miyu Studio · expressive chibi rig</option><option value="designer" ${state.prefs.avatarModel==='designer'?'selected':''}>My Design · uploaded model, newly rigged</option></select><small>The uploaded design keeps its painted face mask and has no eye or mouth morphs; the studio rig adds expressive face shapes and springy hair.</small></div><div class="motion-grid">${toggle('animate','Idle animation')}${toggle('tracking','Follow your cursor')}${toggle('particles','Drifting petals')}${toggle('reduced','Reduced motion')}${toggle('avatar3d','3D character','Real-time rigged model with hair physics. Turn off for the classic 2D artwork.')}</div></div></div><div class="divider"></div><div class="setting-row"><div><strong>Your interface, your light</strong><small>Choose the atmosphere around her room.</small></div><div class="button-row"><button class="button ${state.prefs.theme==='light'?'primary':''}" data-theme-select="light">${ic('sun')} Day</button><button class="button ${state.prefs.theme==='dark'?'primary':''}" data-theme-select="dark">${ic('moon')} Night</button><button class="button ${state.prefs.theme==='high-contrast'?'primary':''}" data-theme-select="high-contrast">${ic('eye')} High Contrast</button></div></div><div class="setting-row"><div><strong>Themes by age</strong><small>Child-friendly, Teen, Adult Owner</small></div><div class="button-row"><button class="button ${state.prefs.theme==='child'?'primary':''}" data-theme-select="child">${ic('smile')} Child</button><button class="button ${state.prefs.theme==='teen'?'primary':''}" data-theme-select="teen">${ic('zap')} Teen</button><button class="button ${state.prefs.theme==='adult'?'primary':''}" data-theme-select="adult">${ic('crown')} Adult</button></div></div>`,{name:'personalize',size:'wide',footer:`<small>Changes save automatically on this device.</small>${button('Lovely. All done.','close-modal',true,'check')}`});
   updateLookPreview();
 }
-function updateLookPreview(){const el=$('#look-preview-image');if(el)el.style.filter=state.prefs.palette==='lilac'?'hue-rotate(15deg)':state.prefs.palette==='peach'?'hue-rotate(-10deg)':'none';}
+function updateLookPreview(){
+  const el=$('#look-preview-image');if(!el)return;
+  const designer=state.prefs.avatarModel==='designer';
+  const title=$('#look-model-title'),note=$('#look-model-note');
+  if(title)title.textContent=designer?'Your uploaded design':'The signature cardigan';
+  if(note)note.textContent=designer?'Original painted look · face mask retained':'One look · three gentle palettes';
+  $$('.palette-button').forEach(b=>{b.disabled=designer;b.title=designer?'Palette changes apply to the studio model only':'';});
+  const live=avatar?.mode==='3d'&&avatar.loaded?avatar.lookPreview(state.prefs.palette):null;
+  if(live){el.src=live;el.style.filter='none';el.style.objectPosition='center top';return;}
+  el.style.filter=state.prefs.palette==='lilac'?'hue-rotate(15deg)':state.prefs.palette==='peach'?'hue-rotate(-10deg)':'none';
+}
 function openSound(){
   openModal('A softer soundtrack.','A little atmosphere, made right on your device.',`<div class="sound-options">${[['none','A little silence','Nothing to fill.','moon'],['rain','Soft rain','Window-side weather.','cloud-rain'],['breeze','Gentle breeze','A slow exhale.','wind']].map(([key,name,desc,icon])=>`<button class="sound-option ${state.prefs.ambient===key?'selected':''}" data-ambient="${key}">${ic(icon)}<strong>${name}</strong><small>${desc}</small></button>`).join('')}</div>${range('ambientVolume','Ambience volume',0,100)}<p class="sound-footer">These are locally generated soundscapes, not music tracks. They stop when you close the app. The Sound button mutes both ambience and Miyu’s voice.</p>`,{name:'sound',footer:`<small>No streaming. No subscriptions.</small>${button('Settle in','close-modal',true)}`});
 }
@@ -409,7 +457,7 @@ async function checkForUpdates(){
   try{const raw=await window.miyuCheckForUpdates();const info=typeof raw==='string'?JSON.parse(raw):raw;if(info?.URL||info?.url)toast(`A signed Miyu update is available: ${info.Version||info.version}. Download it only after checking the release notes.`,'download',7000);else toast(info?.Notes||'Miyu is up to date.','circle-check',5000);}catch(e){toast(e.message||'Update check could not finish.','info',6000);}
 }
 function aboutFields(){
-  return `<h3>Miyu, at a glance.</h3><p class="sub-description">A little company. A little magic.</p><div class="info-box rose">${ic('cat')}<div><strong>Miyu Hoshino</strong><br>Fictional digital character<br>Age-aware, safe, warm-hearted, and curious.<br>Version ${esc(appVersion)} ${isOwnerBuild?'(Owner Edition)':'(Public)'}<br>Build: ${esc(window.__MIYU_BUILD_ID__||'public-'+appVersion)}</div></div><p class="sound-footer">This is a polished interactive prototype, not a commercial AAA game. Miyu is an original adaptation of your supplied character reference, with AI-generated 2D art, a lightweight deformable mesh, blinking, speech mouth movement, and locally rendered effects. She is not a 3D or Live2D model.<br><br>Studio voice reactions are prerecorded synthetic speech. Open-ended conversations require your own model or API. No model weights or paid AI service are bundled.<br><br>Camera preview never enables AI vision.<br><br><strong>Native Desktop is primary product. Portable HTML is fallback.</strong></p><div class="divider"></div><div class="button-row">${button('Her little introduction','about',false,'heart')}${button('Keyboard shortcuts','shortcuts',false,'keyboard')}${button('Check for updates','check-updates',false,'download')}</div><div class="divider"></div><div class="info-box">${ic('shield-check')}<div><strong>Privacy:</strong> Local-first, no analytics, no ads, DPAPI/AES-GCM encrypted state, session-only API keys, 127.0.0.1 loopback bridge.</div></div>`;
+  return `<h3>Miyu, at a glance.</h3><p class="sub-description">A little company. A little magic.</p><div class="info-box rose">${ic('cat')}<div><strong>Miyu Hoshino</strong><br>Fictional digital character<br>Age-aware, safe, warm-hearted, and curious.<br>Version ${esc(appVersion)} ${isOwnerBuild?'(Owner Edition)':'(Public)'}<br>Build: ${esc(window.__MIYU_BUILD_ID__||'public-'+appVersion)}</div></div><p class="sound-footer">Miyu is an original character built for this app. Her 3D model is generated procedurally (Blender script in <code>tools/blender</code>), rigged and animated in real time on your device with three.js: skeletal animation clips, facial shape keys, hair and ear physics, eye and head tracking, and toon shading with outlines. The classic 2D artwork is still available in “Make it yours”.<br><br>Studio voice reactions are prerecorded synthetic speech. Open-ended conversations require your own model or API. No model weights or paid AI service are bundled.<br><br>Camera preview never enables AI vision.<br><br><strong>Native Desktop is primary product. Portable HTML is fallback.</strong></p><div class="divider"></div><div class="button-row">${button('Her little introduction','about',false,'heart')}${button('Keyboard shortcuts','shortcuts',false,'keyboard')}${button('Check for updates','check-updates',false,'download')}</div><div class="divider"></div><div class="info-box">${ic('shield-check')}<div><strong>Privacy:</strong> Local-first, no analytics, no ads, DPAPI/AES-GCM encrypted state, session-only API keys, 127.0.0.1 loopback bridge.</div></div>`;
 }
 function openSettings(tab='connection'){
   currentTab=tab;
@@ -592,14 +640,15 @@ function bindEvents(){
     if(!target.closest('#chat-menu')&&!target.closest('#chat-menu-button')){$('#chat-menu').hidden=true;$('#chat-menu-button').setAttribute('aria-expanded','false');}
   });
   document.addEventListener('input',e=>{
-    if(e.target.matches('[data-pref]')){const input=e.target,key=input.dataset.pref,value=input.type==='checkbox'?input.checked:input.type==='range'?Number(input.value):input.value;setPref(key,value);if(input.type==='range'){const out=input.parentElement.querySelector('output');if(out)out.textContent=value+'%';}}
+    if(e.target.matches('[data-pref]')){const input=e.target,key=input.dataset.pref,value=input.type==='checkbox'?input.checked:input.type==='range'?Number(input.value):input.value;setPref(key,value);if(input.type==='range'){const out=input.parentElement.querySelector('output');if(out)out.textContent=value+'%';}if(key==='avatar3d'||key==='avatarModel'){mountAvatar();updateLookPreview();}}
   });
   $('#chat-form').onsubmit=e=>{e.preventDefault();sendMessage();};
   $('#toy-form').onsubmit=e=>{e.preventDefault();const text=$('#toy-input').value.trim();if(text)generateToyFromInput(text);};
   $('#chat-input').onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();if(!busy)sendMessage();}};
   $('#chat-menu-button').onclick=()=>{const menu=$('#chat-menu');menu.hidden=!menu.hidden;$('#chat-menu-button').setAttribute('aria-expanded',String(!menu.hidden));};
   $('#camera-close').onclick=()=>{stopCamera();toast('Camera off.','camera-off');};
-  $('#avatar-canvas').onclick=()=>reaction('pat');$('#avatar-canvas').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();reaction('pat');}};
+  bindCanvas();
+  $('#chat-input').addEventListener('input',()=>{clearTimeout(typingTimeout);avatar?.setTyping?.(true);typingTimeout=setTimeout(()=>avatar?.setTyping?.(false),2600);});
   $('.brand').onclick=e=>{e.preventDefault();closeModal();window.scrollTo({top:0,behavior:'smooth'});};
   document.addEventListener('keydown',e=>{
     if(e.key==='Escape'){if(currentModal)closeModal();else if(immersive)toggleImmersive();else if(compact)toggleCompact();else{$('#chat-menu').hidden=true;}return;}
@@ -613,13 +662,13 @@ function bindEvents(){
 async function boot(){
   await loadState();icons();
   audio=new MiyuAudio(state.prefs,on=>avatar?.setSpeaking(on),(msg)=>toast(msg,'audio-lines',5000));
-  avatar=new MiyuAvatar($('#avatar-canvas'),{motion:state.prefs.motion/100,zoom:state.prefs.zoom/100,animate:state.prefs.animate,tracking:state.prefs.tracking,reduced:state.prefs.reduced,palette:state.prefs.palette});
-  avatar.ready.catch(e=>{console.error('Avatar loading:',e);toast('The character artwork could not load. Try reopening the app.','info',6500);});
+  mountAvatar();
   applyPrefs();makeParticles();updateConnectionUI();renderMessages();updateMediaUI();updateFocusTile();bindEvents();
   $('#day-date').textContent=new Intl.DateTimeFormat(undefined,{month:'long',day:'numeric',weekday:'short'}).format(new Date()).toUpperCase();
   if(native){$('#download-button').innerHTML=ic('monitor')+'<span>Desktop edition v'+esc(appVersion)+(isOwnerBuild?' · Owner':'')+'</span>';icons();}
   bubbleTimeout=setTimeout(()=>$('#speech-bubble').classList.add('quiet'),9000);
   setInterval(focusTick,500);
-  window.miyuStatus=()=>({mode:state.connection.provider,cameraOn,micOn,muted:state.prefs.muted,scene:state.prefs.scene,messages:state.messages.length,memories:state.memories.length,focusRunning:state.focus.running,avatarReady:!!avatar.loaded,native,age:state.profile.age,language:state.profile.language,toy:state.game.toy?.key||null,respect:state.game.respect,isOwnerBuild,ownerUnlocked,version:appVersion});
+  window.miyuAvatar=()=>avatar;
+  window.miyuStatus=()=>({mode:state.connection.provider,cameraOn,micOn,muted:state.prefs.muted,scene:state.prefs.scene,messages:state.messages.length,memories:state.memories.length,focusRunning:state.focus.running,avatarReady:!!avatar.loaded,avatarMode:avatar.mode||'2d',native,age:state.profile.age,language:state.profile.language,toy:state.game.toy?.key||null,respect:state.game.respect,isOwnerBuild,ownerUnlocked,version:appVersion});
 }
 boot().catch(e=>{console.error(e);toast('Miyu could not finish starting. Try reopening the app.','info',8000);});

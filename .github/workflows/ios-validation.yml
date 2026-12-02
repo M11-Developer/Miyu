@@ -11,7 +11,7 @@ on:
     branches: [ main ]
     paths:
       - 'mobile/ios/**'
-      - 'RELEASE-NOTES-1.2.5.md'
+      - 'RELEASE-NOTES-1.2.6.md'
       - '.github/workflows/ios-validation.yml'
   workflow_dispatch:
 
@@ -153,16 +153,16 @@ jobs:
           if [ -f mobile/ios/project.yml ]; then
             cp mobile/ios/project.yml deliverables-ios/project.yml
           fi
-          (cd mobile/ios && zip -qr "$GITHUB_WORKSPACE/deliverables-ios/Miyu-iOS-Xcode-Sources-1.2.5.zip" . -x '*.xcodeproj/*' -x '*DerivedData*')
+          (cd mobile/ios && zip -qr "$GITHUB_WORKSPACE/deliverables-ios/Miyu-iOS-Xcode-Sources-1.2.6.zip" . -x '*.xcodeproj/*' -x '*DerivedData*')
           cp README-iOS.md deliverables-ios/ 2>/dev/null || true
-          cp RELEASE-NOTES-1.2.5.md deliverables-ios/ 2>/dev/null || true
+          cp RELEASE-NOTES-1.2.6.md deliverables-ios/ 2>/dev/null || true
           cp LICENSE deliverables-ios/LICENSE.txt 2>/dev/null || true
           {
             echo "Miyu iOS validation report"
             echo "=========================="
             echo "runner          : macos-latest"
             echo "commit          : ${{ github.sha }}"
-            echo "version         : 1.2.5"
+            echo "version         : 1.2.6"
             echo "syntax check    : all Swift sources parsed with 'xcrun swiftc -parse'"
             echo "feature checks  : PiP / WidgetKit / ActivityKit / DynamicIsland / AppIntent / AppShortcutsProvider / Share Sheet / notifications"
             echo "compile attempt : ${{ steps.compile.outputs.compile }}"
@@ -177,8 +177,8 @@ jobs:
             echo "To ship an installable IPA, add APPLE_CERTIFICATE_BASE64, APPLE_CERTIFICATE_PASSWORD,"
             echo "APPLE_TEAM_ID and APPLE_PROVISIONING_PROFILE_BASE64 as repository secrets."
           } > deliverables-ios/VALIDATION-IOS.txt
-          if [ -f deliverables-ios/Miyu-iOS-Xcode-Sources-1.2.5.zip ]; then
-            if unzip -l deliverables-ios/Miyu-iOS-Xcode-Sources-1.2.5.zip | grep -q "\.ipa"; then
+          if [ -f deliverables-ios/Miyu-iOS-Xcode-Sources-1.2.6.zip ]; then
+            if unzip -l deliverables-ios/Miyu-iOS-Xcode-Sources-1.2.6.zip | grep -q "\.ipa"; then
               echo "::error::Sources archive contains an .ipa - refusing."
               exit 1
             fi
@@ -197,12 +197,12 @@ jobs:
             cat deliverables-ios/VALIDATION-IOS.txt 2>/dev/null | head -20
           } > /tmp/ios-hashes.txt
           ESC=$(sed 's/%/%25/g; s/\r//g' /tmp/ios-hashes.txt | tr '\n' '\001' | sed 's/\001/%0A/g')
-          echo "::notice title=iOS-1.2.5-assets::$ESC"
+          echo "::notice title=iOS-1.2.6-assets::$ESC"
 
       - name: Compute release tag
         id: tag
         run: |
-          BASE="v1.2.5-ios-${GITHUB_RUN_NUMBER}"
+          BASE="v1.2.6-ios-${GITHUB_RUN_NUMBER}"
           TAG="$BASE"
           if git ls-remote --tags origin "refs/tags/$TAG" | grep -q "refs/tags/$TAG"; then
             TAG="$BASE-${GITHUB_RUN_ATTEMPT}"
@@ -217,16 +217,16 @@ jobs:
           if-no-files-found: error
           retention-days: 30
 
-      - name: Create GitHub Release v1.2.5 (iOS validation)
+      - name: Create GitHub Release v1.2.6 (iOS validation)
         uses: softprops/action-gh-release@v2
         with:
           tag_name: ${{ steps.tag.outputs.tag }}
-          name: Miyu iOS Validation v1.2.5 (${{ steps.tag.outputs.tag }})
+          name: Miyu iOS Validation v1.2.6 (${{ steps.tag.outputs.tag }})
           fail_on_unmatched_files: true
           files: |
             deliverables-ios/*
           body: |
-            ## Miyu for iOS — v1.2.5 (Xcode project + validation, no fake IPA)
+            ## Miyu for iOS — v1.2.6 (Xcode project + validation, no fake IPA)
 
             This release is deliberately honest: **no `.ipa` is published unless Apple signing
             secrets exist in the repository.** A public CI runner cannot sign an app for your
@@ -235,10 +235,10 @@ jobs:
             ### Files
             | File | What it is |
             | --- | --- |
-            | `Miyu-iOS-Xcode-Sources-1.2.5.zip` | The complete SwiftUI project sources + `project.yml` (XcodeGen spec that generates a real Xcode project with the app, the widget/Dynamic Island extension and the share extension). |
+            | `Miyu-iOS-Xcode-Sources-1.2.6.zip` | The complete SwiftUI project sources + `project.yml` (XcodeGen spec that generates a real Xcode project with the app, the widget/Dynamic Island extension and the share extension). |
             | `project.yml` | The Xcode project definition on its own. |
             | `VALIDATION-IOS.txt` | What CI checked: syntax parse of every Swift file, feature-surface checks, compile attempt result, IPA decision and the Apple secret names needed to sign. |
-            | `README-iOS.md`, `RELEASE-NOTES-1.2.5.md`, `LICENSE.txt` | Documentation. |
+            | `README-iOS.md`, `RELEASE-NOTES-1.2.6.md`, `LICENSE.txt` | Documentation. |
             | `SHA256SUMS.txt` | SHA-256 for every file above. |
 
             ### Why no IPA

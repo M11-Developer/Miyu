@@ -51,7 +51,7 @@ jobs:
         working-directory: desktop
         run: |
           export CGO_ENABLED=1
-          go build -trimpath -ldflags="-s -w -X main.AppVersion=1.2.5 -X main.BuildChannel=public -X main.ownerBuildID=public-macos-${{ github.sha }}" -o ../Miyu-macOS . 2>&1 | tee build-macos.log
+          go build -trimpath -ldflags="-s -w -X main.AppVersion=1.2.6 -X main.BuildChannel=public -X main.ownerBuildID=public-macos-${{ github.sha }}" -o ../Miyu-macOS . 2>&1 | tee build-macos.log
           tail -n 40 build-macos.log
           file ../Miyu-macOS
           ls -lh ../Miyu-macOS
@@ -77,8 +77,8 @@ jobs:
             <key>CFBundleName</key><string>Miyu</string>
             <key>CFBundleDisplayName</key><string>Miyu</string>
             <key>CFBundleIdentifier</key><string>app.miyu.companion</string>
-            <key>CFBundleVersion</key><string>1.2.5</string>
-            <key>CFBundleShortVersionString</key><string>1.2.5</string>
+            <key>CFBundleVersion</key><string>1.2.6</string>
+            <key>CFBundleShortVersionString</key><string>1.2.6</string>
             <key>CFBundleExecutable</key><string>Miyu</string>
             <key>CFBundlePackageType</key><string>APPL</string>
             <key>LSMinimumSystemVersion</key><string>11.0</string>
@@ -101,7 +101,7 @@ jobs:
             echo "Miyu macOS verification report (public build)"
             echo "architecture : $ARCH"
             echo "commit       : ${{ github.sha }}"
-            echo "version      : 1.2.5"
+            echo "version      : 1.2.6"
             echo "--- raw binary ---"
             file "Miyu-macOS-${ARCH}"
             ls -l "Miyu-macOS-${ARCH}"
@@ -119,7 +119,7 @@ jobs:
           ARCH=$(uname -m)
           cp README.md README-macOS.md 2>/dev/null || true
           cat > README-macOS.md <<'EOF'
-          # Miyu for macOS (public build 1.2.5)
+          # Miyu for macOS (public build 1.2.6)
 
           Install
           1. Download Miyu-macOS-<arch>.zip and unzip it.
@@ -146,12 +146,12 @@ jobs:
             cat SHA256SUMS-macOS.txt 2>/dev/null || echo "no checksums yet"
           } > /tmp/macos-hashes.txt
           ESC=$(sed 's/%/%25/g; s/\r//g' /tmp/macos-hashes.txt | tr '\n' '\001' | sed 's/\001/%0A/g')
-          echo "::notice title=macOS-1.2.5-assets::$ESC"
+          echo "::notice title=macOS-1.2.6-assets::$ESC"
 
       - name: Compute release tag
         id: tag
         run: |
-          BASE="v1.2.5-macos-${GITHUB_RUN_NUMBER}"
+          BASE="v1.2.6-macos-${GITHUB_RUN_NUMBER}"
           TAG="$BASE"
           if git ls-remote --tags origin "refs/tags/$TAG" | grep -q "refs/tags/$TAG"; then
             TAG="$BASE-${GITHUB_RUN_ATTEMPT}"
@@ -172,11 +172,11 @@ jobs:
           if-no-files-found: error
           retention-days: 30
 
-      - name: Create GitHub Release v1.2.5 (macOS)
+      - name: Create GitHub Release v1.2.6 (macOS)
         uses: softprops/action-gh-release@v2
         with:
           tag_name: ${{ steps.tag.outputs.tag }}
-          name: Miyu macOS Public v1.2.5 (${{ steps.tag.outputs.tag }})
+          name: Miyu macOS Public v1.2.6 (${{ steps.tag.outputs.tag }})
           fail_on_unmatched_files: true
           files: |
             Miyu-macOS-*
@@ -186,7 +186,7 @@ jobs:
             README-macOS.md
             deliverables/Miyu-Portable.html
           body: |
-            ## Miyu for macOS — v1.2.5 (native Cocoa + WebKit build)
+            ## Miyu for macOS — v1.2.6 (native Cocoa + WebKit build)
 
             Built on a GitHub-hosted `macos-latest` runner from commit `${{ github.sha }}`.
 

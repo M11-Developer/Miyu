@@ -1,10 +1,11 @@
 module miyu.app/desktop
 
-go 1.27.1
+go 1.22
 
 require (
 	github.com/jchv/go-webview2 v0.0.0-20260205173254-56598839c808
 	github.com/tc-hib/winres v0.3.1
+	github.com/webview/webview_go v0.0.0-20240831120633-6173450d4dd6
 	golang.org/x/sys v0.5.0
 )
 
