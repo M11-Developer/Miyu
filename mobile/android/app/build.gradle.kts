@@ -12,8 +12,8 @@ android {
         applicationId = "com.miyu.companion"
         minSdk = 26
         targetSdk = 34
-        versionCode = 15
-        versionName = "1.2.5"
+        versionCode = 16
+        versionName = "1.2.6"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         vectorDrawables {
@@ -30,7 +30,7 @@ android {
         buildConfigField("boolean", "MIYU_OWNER_BUILD", ownerBuild.toString())
         buildConfigField("String", "MIYU_OWNER_SALT", "\"$ownerSalt\"")
         buildConfigField("String", "MIYU_OWNER_HASH", "\"$ownerHash\"")
-        buildConfigField("String", "MIYU_BUILD_ID", "\"${System.getenv("MIYU_BUILD_ID") ?: "public-android-1.2.5"}\"")
+        buildConfigField("String", "MIYU_BUILD_ID", "\"${System.getenv("MIYU_BUILD_ID") ?: "public-android-1.2.6"}\"")
     }
 
     // CI signing: when the public workflow generates an ephemeral keystore it exports

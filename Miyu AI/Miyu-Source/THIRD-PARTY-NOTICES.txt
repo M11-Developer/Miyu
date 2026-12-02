@@ -1,11 +1,11 @@
-MIYU 1.0 — THIRD-PARTY NOTICES
+MIYU 1.2.6 — THIRD-PARTY NOTICES
 
-Original application code and local interaction design were generated for this project.
-Character and scenery imagery, and the studio voice recordings, are AI-generated.
-The user's supplied character reference is not claimed as an original drawing by this app.
-Verify reference/asset rights and applicable generation terms before commercial redistribution.
+Miyu's application, local interaction design, procedural Studio character and rigging tools are project assets.
+The My Design source GLB was supplied by the project owner, preserved at tools/blender/user-design-source.glb, and rigged for this release; the uploaded character retains its original texture and face mask.
+Other character/scenery artwork and studio voice recordings are AI-generated. The owner is responsible for ensuring rights to assets they supplied and for checking the terms of generated media before redistribution.
 
 Runtime / user-interface components:
+- Three.js — MIT license; used for the in-app 3D characters.
 - Lucide icons — ISC license; Feather portions under MIT.
 - Manrope font — SIL Open Font License 1.1.
 - Lora font — SIL Open Font License 1.1.
@@ -24,5 +24,4 @@ Build-time tools:
 Full relevant runtime license texts are included in the licenses/ directory.
 Third-party components retain their original copyright and license notices.
 
-The application is a prototype provided as-is, without warranty.
-It is not a commercial AAA release, a 3D model, or a licensed Live2D rig.
+This application is provided as-is, without warranty, under the project license. Third-party libraries and fonts retain their own licenses; the project license does not replace those terms.

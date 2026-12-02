@@ -66,5 +66,5 @@ data class MiyuState(
 data class OwnerConfig(
     val isOwnerBuild: Boolean = false,
     val buildId: String = "",
-    val version: String = "1.2.5"
+    val version: String = "1.2.6"
 )

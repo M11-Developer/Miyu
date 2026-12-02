@@ -180,4 +180,5 @@ export class MiyuAvatar {
     c.fillStyle=scene==='garden'?'#fff1ea':'#625447';c.font='16px Manrope';c.fillText('YOUR EVERYDAY COMPANION',72,888);c.font='54px Lora, Georgia';c.fillText('Miyu Hoshino',70,960);c.font='16px Manrope';c.fillText('A little company. A little magic.',74,997);
     return new Promise(resolve=>out.toBlob(resolve,'image/png'));
   }
+  dispose(){this.disposed=true;cancelAnimationFrame(this.raf);try{this.gl?.getExtension('WEBGL_lose_context')?.loseContext();}catch{}}
 }

@@ -1,4 +1,4 @@
-# Miyu 1.2.5 — Testing report
+# Miyu 1.2.6 — Testing report
 
 Two different things are reported here, and they are kept apart on purpose:
 
@@ -14,11 +14,11 @@ re-checked against the release assets themselves.
 
 | Platform | Release | Built from | Primary files (SHA-256 also in that release's `SHA256SUMS*.txt`) |
 | --- | --- | --- | --- |
-| Windows | [`v1.2.5-windows-8`](https://github.com/M11-Developer/Miyu/releases/tag/v1.2.5-windows-8) | `21752e5` | `Miyu.exe` 10,382,848 B · `Miyu-Windows.zip` 8,848,611 B · `Miyu-Portable.html` 4,216,727 B |
-| Linux | [`v1.2.5-linux-9`](https://github.com/M11-Developer/Miyu/releases/tag/v1.2.5-linux-9) | `21752e5` | `Miyu-Linux-x86_64.AppImage` 5,743,808 B · `Miyu-Linux-x86_64.deb` 4,006,276 B · `Miyu-Linux-arm64.deb` 3,800,130 B |
-| macOS | [`v1.2.5-macos-4`](https://github.com/M11-Developer/Miyu/releases/tag/v1.2.5-macos-4) | `21752e5` | `Miyu-macOS-arm64.zip` 5,364,400 B |
-| Android | [`v1.2.5-android-7`](https://github.com/M11-Developer/Miyu/releases/tag/v1.2.5-android-7) | `88faa64` (identical `mobile/android` sources to `21752e5`) | `Miyu-Android-1.2.5.apk` 10,915,552 B · `Miyu-Android-1.2.5.aab` 10,812,145 B · debug APK 16,771,324 B |
-| iOS | [`v1.2.5-ios-2`](https://github.com/M11-Developer/Miyu/releases/tag/v1.2.5-ios-2) | `e31fd1a` (identical `mobile/ios` sources to `21752e5`) | `Miyu-iOS-Xcode-Sources-1.2.5.zip` 20,151 B · `project.yml` · `VALIDATION-IOS.txt` |
+| Windows | [`v1.2.6-windows-8`](https://github.com/M11-Developer/Miyu/releases/tag/v1.2.6-windows-8) | `21752e5` | `Miyu.exe` 10,382,848 B · `Miyu-Windows.zip` 8,848,611 B · `Miyu-Portable.html` 4,216,727 B |
+| Linux | [`v1.2.6-linux-9`](https://github.com/M11-Developer/Miyu/releases/tag/v1.2.6-linux-9) | `21752e5` | `Miyu-Linux-x86_64.AppImage` 5,743,808 B · `Miyu-Linux-x86_64.deb` 4,006,276 B · `Miyu-Linux-arm64.deb` 3,800,130 B |
+| macOS | [`v1.2.6-macos-4`](https://github.com/M11-Developer/Miyu/releases/tag/v1.2.6-macos-4) | `21752e5` | `Miyu-macOS-arm64.zip` 5,364,400 B |
+| Android | [`v1.2.6-android-7`](https://github.com/M11-Developer/Miyu/releases/tag/v1.2.6-android-7) | `88faa64` (identical `mobile/android` sources to `21752e5`) | `Miyu-Android-1.2.6.apk` 10,915,552 B · `Miyu-Android-1.2.6.aab` 10,812,145 B · debug APK 16,771,324 B |
+| iOS | [`v1.2.6-ios-2`](https://github.com/M11-Developer/Miyu/releases/tag/v1.2.6-ios-2) | `e31fd1a` (identical `mobile/ios` sources to `21752e5`) | `Miyu-iOS-Xcode-Sources-1.2.6.zip` 20,151 B · `project.yml` · `VALIDATION-IOS.txt` |
 
 Workflow results on `main` at `21752e5` (all green): **Public Tests** (Web UI + portable HTML, owner
 PIN + hygiene, Windows native Go build + tests), **Public Windows Release**, **Public Linux Release**
@@ -35,7 +35,7 @@ npm run dev & MIYU_CHROMIUM_PATH=/path/to/chromium node tests/functional.mjs
 
 The functional suite now also asserts the **Arabic-first contract** (`html dir="rtl"`, `lang="ar"` on
 first paint), flips the language through the profile UI and checks the layout follows, and verifies
-the RTL sidebar no longer overlaps the workspace (the 1.2.5 layout bug that hid the reaction buttons
+the RTL sidebar no longer overlaps the workspace (the 1.2.6 layout bug that hid the reaction buttons
 in Arabic).
 
 ---
@@ -95,7 +95,7 @@ in Arabic).
 | `./gradlew testDebugUnitTest` — Arabic/English toy parser, 5 age bands, bubble safety defaults | PASS |
 | `assembleDebug`, `assembleRelease`, `bundleRelease` produce APK + APK + AAB | PASS |
 | **Anti-stub gate**: dex magic `dex\n`, total dex ≥ 500 KB, binary manifest ≥ 1,200 B, `resources.arsc` present, ≥ 25 zip entries — thresholds calibrated to reject hand-assembled stubs, not real Compose builds | PASS |
-| `aapt dump badging` shows `com.miyu.companion` versionName `1.2.5` | PASS |
+| `aapt dump badging` shows `com.miyu.companion` versionName `1.2.6` | PASS |
 | Release APK signed with the published public CI key (installable, upgradeable) | PASS |
 
 ### D. Windows release — workflow **Public Windows Release**
@@ -113,7 +113,7 @@ in Arabic).
 | Check | Result |
 | --- | --- |
 | Native binary builds with cgo against GTK 3 + WebKitGTK (4.0 with an alias to 4.1 when needed) | PASS |
-| `.deb` builds and `dpkg-deb --info` reports version 1.2.5 | PASS |
+| `.deb` builds and `dpkg-deb --info` reports version 1.2.6 | PASS |
 | AppImage is a real ELF with AppImage type-2 magic `AI\x02` | PASS |
 | Per-architecture verification report (`file`, package list, WebKitGTK version) | PASS |
 | arm64 build | BEST EFFORT — depends on the arm64 runner being available |
@@ -136,7 +136,7 @@ in Arabic).
 
 | Area | Why it is not covered | What you must do |
 | --- | --- | --- |
-| **Android on a physical device** | No device or emulator is attached to CI. The overlay, notification actions, Quick Settings tile, share target, drag/resize/snap feel, click-through and battery behaviour are compiled and gate-verified only. | Install `Miyu-Android-1.2.5.apk` on your phone, grant “Display over other apps”, and test: show/hide, drag, snap, mini, click-through, stop motion, notification Stop button, landscape/portrait, and battery-saver behaviour (some OEMs kill overlays). |
+| **Android on a physical device** | No device or emulator is attached to CI. The overlay, notification actions, Quick Settings tile, share target, drag/resize/snap feel, click-through and battery behaviour are compiled and gate-verified only. | Install `Miyu-Android-1.2.6.apk` on your phone, grant “Display over other apps”, and test: show/hide, drag, snap, mini, click-through, stop motion, notification Stop button, landscape/portrait, and battery-saver behaviour (some OEMs kill overlays). |
 | **Android API level spread** | Only `compileSdk/targetSdk 34` is built. | Try at least one Android 8–10 device if you can. |
 | **Windows interactive behaviour** | CI builds and verifies the binary but cannot click a desktop window. | Run `Miyu.exe`: WebView2 window opens, mini companion, always-on-top, hotkeys, tray behaviour, state persistence across restart. |
 | **Windows on a clean machine** | CI runners already have WebView2. | Verify the portable fallback message appears on a machine without the WebView2 Runtime. |

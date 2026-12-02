@@ -58,7 +58,8 @@
                 <div class="scene-background" id="scene-background"></div>
                 <div class="scene-wash"></div>
                 <div class="studio-deco"><span>✦</span><span>✧</span><span>✦</span></div>
-                <canvas id="avatar-canvas" role="button" aria-label="Give animated Miyu a head pat" tabindex="0"></canvas>
+                <canvas id="avatar-canvas" role="button" aria-label="Give animated Miyu a head pat. Drag to turn her." tabindex="0"></canvas>
+                <div class="stage-hint" aria-hidden="true">Tap for a head pat · drag to turn her</div>
                 <div class="particle-field" id="particle-field" aria-hidden="true"></div>
                 <div class="stage-top"><span class="presence-pill"><span class="status-dot"></span><span id="mood-label">Feeling cozy</span></span><div class="stage-top-actions"><button class="glass-icon" data-action="snapshot" title="Save a portrait" aria-label="Save a portrait"><i data-lucide="aperture"></i></button><button class="glass-icon" data-action="expand" title="Immersive view" aria-label="Immersive view"><i data-lucide="maximize-2"></i></button></div></div>
                 <div id="speech-bubble" class="speech-bubble">There you are. <span>♡</span></div>
@@ -84,6 +85,9 @@
               <button data-reaction="cheer"><i data-lucide="sparkles"></i><span>Cheer me up</span></button>
               <button data-reaction="rest"><i data-lucide="wind"></i><span>Just breathe</span></button>
               <button data-reaction="dance"><i data-lucide="music-2"></i><span>Happy dance</span></button>
+              <button data-reaction="think"><i data-lucide="brain"></i><span>Think with me</span></button>
+              <button data-reaction="surprise"><i data-lucide="zap"></i><span>Surprise her</span></button>
+              <button data-reaction="sleep"><i data-lucide="moon"></i><span>Power nap</span></button>
             </div>
 
             <section class="play-lab" id="play-lab" aria-label="Miyu play lab">

@@ -121,10 +121,10 @@ jobs:
           mkdir -p owner-deliverables
           REL=$(ls mobile/android/app/build/outputs/apk/release/*.apk 2>/dev/null | head -1)
           DBG=$(ls mobile/android/app/build/outputs/apk/debug/*.apk 2>/dev/null | head -1)
-          [ -n "$REL" ] && cp "$REL" owner-deliverables/Miyu-Owner-Android-1.2.5.apk
-          [ -n "$DBG" ] && cp "$DBG" owner-deliverables/Miyu-Owner-Android-1.2.5-debug.apk
+          [ -n "$REL" ] && cp "$REL" owner-deliverables/Miyu-Owner-Android-1.2.6.apk
+          [ -n "$DBG" ] && cp "$DBG" owner-deliverables/Miyu-Owner-Android-1.2.6-debug.apk
           cat > owner-deliverables/OWNER-ANDROID-NOTES.txt <<'EOF'
-          MIYU OWNER EDITION - ANDROID - PRIVATE - v1.2.5
+          MIYU OWNER EDITION - ANDROID - PRIVATE - v1.2.6
           ===============================================
           Private owner build. Do not publish this APK and do not share it outside the owner device.
 
@@ -150,7 +150,7 @@ jobs:
       - name: Upload private owner artifact (7 days)
         uses: actions/upload-artifact@v4
         with:
-          name: Miyu-Owner-Android-1.2.5
+          name: Miyu-Owner-Android-1.2.6
           path: owner-deliverables/
           retention-days: 7
           if-no-files-found: error

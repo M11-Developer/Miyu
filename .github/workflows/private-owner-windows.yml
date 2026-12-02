@@ -78,7 +78,7 @@ jobs:
           OWNER_SALT: ${{ steps.owner.outputs.salt }}
           OWNER_HASH: ${{ steps.owner.outputs.hash }}
         run: |
-          go build -trimpath -ldflags="-s -w -H windowsgui -X main.ownerSalt=$env:OWNER_SALT -X main.ownerHash=$env:OWNER_HASH -X main.ownerBuildID=owner-${{ github.sha }} -X main.BuildChannel=owner -X main.AppVersion=1.2.5 -X main.ownerVersion=1.2.5" -o ../Miyu-Owner.exe .
+          go build -trimpath -ldflags="-s -w -H windowsgui -X main.ownerSalt=$env:OWNER_SALT -X main.ownerHash=$env:OWNER_HASH -X main.ownerBuildID=owner-${{ github.sha }} -X main.BuildChannel=owner -X main.AppVersion=1.2.6 -X main.ownerVersion=1.2.6" -o ../Miyu-Owner.exe .
           if (!(Test-Path ../Miyu-Owner.exe)) { throw "Owner exe was not built" }
           $bytes = [System.IO.File]::ReadAllBytes("./../Miyu-Owner.exe")
           if ($bytes[0] -ne 0x4D) { throw "not a PE executable" }
@@ -94,11 +94,11 @@ jobs:
           if (Test-Path deliverables/Miyu-Portable.html) { Copy-Item deliverables/Miyu-Portable.html owner-deliverables/Owner-Portable.html -Force }
           if (Test-Path docs/OWNER-ADMIN-GUIDE-TEMPLATE.txt) { Copy-Item docs/OWNER-ADMIN-GUIDE-TEMPLATE.txt owner-deliverables/OWNER-ADMIN-GUIDE.txt -Force }
           @"
-          MIYU OWNER EDITION - PRIVATE - v1.2.5
+          MIYU OWNER EDITION - PRIVATE - v1.2.6
           =====================================
           This is a PRIVATE owner build. Do not upload it to a public release and do not share it.
           Build ID : owner-${{ github.sha }}
-          Version  : 1.2.5-owner
+          Version  : 1.2.6-owner
           Channel  : owner (Owner Panel enabled; public builds ship with the panel disabled)
 
           Unlock: Settings & privacy -> Owner Panel -> enter the PIN from the MIYU_OWNER_PIN secret
@@ -121,15 +121,15 @@ jobs:
             - no claim of being a human
           "@ | Out-File -Encoding utf8 owner-deliverables/OWNER-ADMIN-GUIDE.txt
           Get-ChildItem owner-deliverables | Select-Object Name, Length
-          Compress-Archive -Path owner-deliverables/* -DestinationPath Miyu-Owner-Windows-1.2.5.zip -Force
-          Get-FileHash Miyu-Owner-Windows-1.2.5.zip -Algorithm SHA256
+          Compress-Archive -Path owner-deliverables/* -DestinationPath Miyu-Owner-Windows-1.2.6.zip -Force
+          Get-FileHash Miyu-Owner-Windows-1.2.6.zip -Algorithm SHA256
 
       - name: Upload private owner artifact (7 days)
         uses: actions/upload-artifact@v4
         with:
-          name: Miyu-Owner-Windows-1.2.5
+          name: Miyu-Owner-Windows-1.2.6
           path: |
-            Miyu-Owner-Windows-1.2.5.zip
+            Miyu-Owner-Windows-1.2.6.zip
             Miyu-Owner.exe
             owner-deliverables/OWNER-ADMIN-GUIDE.txt
             owner-deliverables/Owner-Portable.html

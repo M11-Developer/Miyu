@@ -17,7 +17,7 @@ var (
 	ownerHash    string = ""
 	ownerSalt    string = ""
 	ownerBuildID string = ""
-	ownerVersion string = "1.2.0"
+	ownerVersion string = "1.2.6"
 )
 
 // IsOwnerBuild reports whether this binary was built as Owner Edition.

@@ -12,7 +12,7 @@ on:
       - 'index.html'
       - 'vite.config.js'
       - 'README-Linux.md'
-      - 'RELEASE-NOTES-1.2.5.md'
+      - 'RELEASE-NOTES-1.2.6.md'
       - '.github/workflows/public-linux-release.yml'
   workflow_dispatch:
 
@@ -94,7 +94,7 @@ jobs:
       - name: Build native Linux binary (${{ matrix.arch }})
         working-directory: desktop
         run: |
-          go build -trimpath -ldflags="-s -w -X main.AppVersion=1.2.5 -X main.BuildChannel=public -X main.ownerBuildID=public-linux-${{ github.sha }}" -o ../Miyu-Linux-${{ matrix.arch }} . 2>&1 | tee build.log
+          go build -trimpath -ldflags="-s -w -X main.AppVersion=1.2.6 -X main.BuildChannel=public -X main.ownerBuildID=public-linux-${{ github.sha }}" -o ../Miyu-Linux-${{ matrix.arch }} . 2>&1 | tee build.log
           tail -n 100 build.log
           file ../Miyu-Linux-${{ matrix.arch }}
           ls -lh ../Miyu-Linux-${{ matrix.arch }}
@@ -179,7 +179,7 @@ jobs:
           cp AppDir/usr/share/icons/hicolor/256x256/apps/miyu.png deb/usr/share/icons/hicolor/256x256/apps/ || true
           cat > deb/DEBIAN/control <<EOF
           Package: miyu
-          Version: 1.2.5
+          Version: 1.2.6
           Section: utils
           Priority: optional
           Architecture: ${DEBARCH}
@@ -214,7 +214,7 @@ jobs:
             echo "architecture : ${{ matrix.arch }}"
             echo "runner       : ${{ matrix.runner }}"
             echo "commit       : ${{ github.sha }}"
-            echo "version      : 1.2.5"
+            echo "version      : 1.2.6"
             echo "--- native binary ---"
             file "Miyu-Linux-${{ matrix.arch }}" || true
             ls -l "Miyu-Linux-${{ matrix.arch }}" || true
@@ -281,7 +281,7 @@ jobs:
             exit 1
           fi
           for d in artifacts/*.deb; do
-            dpkg-deb --info "$d" | grep -q "Version: 1.2.5" || { echo "::error::$d is not version 1.2.5"; exit 1; }
+            dpkg-deb --info "$d" | grep -q "Version: 1.2.6" || { echo "::error::$d is not version 1.2.6"; exit 1; }
           done
 
       - name: Assemble release files
@@ -292,7 +292,7 @@ jobs:
           cp README.md release/ 2>/dev/null || true
           cp LICENSE release/LICENSE.txt 2>/dev/null || true
           cp THIRD-PARTY-NOTICES.txt release/ 2>/dev/null || true
-          cp RELEASE-NOTES-1.2.5.md release/ 2>/dev/null || true
+          cp RELEASE-NOTES-1.2.6.md release/ 2>/dev/null || true
           cd release
           sha256sum * > SHA256SUMS.txt
           cat SHA256SUMS.txt
@@ -306,12 +306,12 @@ jobs:
             cat release/SHA256SUMS.txt 2>/dev/null || cat artifacts/*SHA256SUMS* 2>/dev/null || echo "no checksums yet"
           } > /tmp/linux-hashes.txt
           ESC=$(sed 's/%/%25/g; s/\r//g' /tmp/linux-hashes.txt | tr '\n' '\001' | sed 's/\001/%0A/g')
-          echo "::notice title=Linux-1.2.5-assets::$ESC"
+          echo "::notice title=Linux-1.2.6-assets::$ESC"
 
       - name: Compute release tag
         id: tag
         run: |
-          BASE="v1.2.5-linux-${GITHUB_RUN_NUMBER}"
+          BASE="v1.2.6-linux-${GITHUB_RUN_NUMBER}"
           TAG="$BASE"
           if git ls-remote --tags origin "refs/tags/$TAG" | grep -q "refs/tags/$TAG"; then
             TAG="$BASE-${GITHUB_RUN_ATTEMPT}"
@@ -319,15 +319,15 @@ jobs:
           echo "tag=$TAG" >> "$GITHUB_OUTPUT"
           echo "Release tag will be: $TAG"
 
-      - name: Create GitHub Release v1.2.5 (Linux)
+      - name: Create GitHub Release v1.2.6 (Linux)
         uses: softprops/action-gh-release@v2
         with:
           tag_name: ${{ steps.tag.outputs.tag }}
-          name: Miyu Linux Public v1.2.5 (${{ steps.tag.outputs.tag }})
+          name: Miyu Linux Public v1.2.6 (${{ steps.tag.outputs.tag }})
           fail_on_unmatched_files: true
           files: release/*
           body: |
-            ## Miyu for Linux — v1.2.5 (native, not just a web page)
+            ## Miyu for Linux — v1.2.6 (native, not just a web page)
 
             Built on GitHub-hosted Linux runners from commit `${{ github.sha }}`.
 

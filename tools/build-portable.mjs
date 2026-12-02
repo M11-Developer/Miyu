@@ -31,19 +31,20 @@ try {
 } catch {}
 let html = await fs.readFile('index.html','utf8');
 
-const mime={webp:'image/webp',png:'image/png',jpg:'image/jpeg',mp3:'audio/mpeg',ttf:'font/ttf',woff2:'font/woff2',svg:'image/svg+xml'};
+const mime={webp:'image/webp',png:'image/png',jpg:'image/jpeg',jpeg:'image/jpeg',mp3:'audio/mpeg',ttf:'font/ttf',woff2:'font/woff2',svg:'image/svg+xml',glb:'model/gltf-binary'};
 let count=0;
-const references=new Set([...`${js}\n${css}\n${html}`.matchAll(/\/assets\/([a-zA-Z0-9_.\-]+)/g)].map(m=>m[1]));
+const references=new Set([...`${js}\n${css}\n${html}`.matchAll(/(?:\.\/|\/)assets\/([a-zA-Z0-9_.\-]+)/g)].map(m=>m[1]));
 
 for(const name of references){
   try {
     const raw=await fs.readFile(path.join('public/assets',name));
     const ext = name.split('.').pop().toLowerCase();
     const data=`data:${mime[ext]||'application/octet-stream'};base64,${raw.toString('base64')}`;
-    const from='/assets/'+name;
-    js=js.split(from).join(data);
-    css=css.split(from).join(data);
-    html=html.split(from).join(data);
+    for (const from of ['./assets/'+name, '/assets/'+name]) {
+      js=js.split(from).join(data);
+      css=css.split(from).join(data);
+      html=html.split(from).join(data);
+    }
     count++;
   } catch (e) {
     console.warn(`Missing asset: ${name}`);
@@ -52,7 +53,7 @@ for(const name of references){
 
 // Also embed assets referenced in public/assets themselves? Already covered
 
-html=html.replace(/<script type="module" src="\/app\/main\.js"><\/script>/,'<script>'+js.replace(/<\/script/gi,'<\\/script')+'</script>');
+html=html.replace(/<script type="module" src="\/app\/main\.js"><\/script>/,()=>'<script>'+js.replace(/<\/script/gi,'<\\/script')+'</script>');
 // Remove any other module scripts
 html=html.replace(/<script type="module"[^>]*><\/script>/g,'');
 html=html.replace('</head>','<style>'+css+'</style>\n</head>');
@@ -62,6 +63,8 @@ if (!html.includes('<!-- Miyu')) {
   html='<!-- Miyu 1.2 · self-contained portable edition · artwork and studio reactions are AI-generated. See README and THIRD-PARTY-NOTICES. -->\n'+html;
 }
 
+// Normalize trailing whitespace inherited from embedded Three.js shader templates.
+html=html.replace(/[ \t]+(?=\r?$)/gm,'').replace(/^ +(?=\t)/gm,'');
 await fs.writeFile('deliverables/Miyu-Portable.html',html);
 await fs.writeFile('desktop/ui.html',html);
 await fs.writeFile('Miyu-Portable.html',html).catch(()=>{});

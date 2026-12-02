@@ -1,15 +1,18 @@
 import './style.css';
-import {createIcons, Cat, House, Palette, Coffee, BookHeart, SlidersHorizontal, ShieldCheck, ArrowUpRight, Sparkles, Sun, ChevronDown, MonitorDown, Flower2, Aperture, Maximize2, X, Minimize2, MicOff, Mic, CameraOff, Camera, Volume2, VolumeX, Pin, PinOff, PictureInPicture2, Hand, Heart, Wind, Music2, Timer, AudioLines, Ellipsis, Plug, FileDown, Trash2, ArrowUp, ArrowRight, LockKeyhole, Leaf, Check, Download, Play, Pause, RotateCcw, Moon, CloudRain, CircleHelp, Info, Save, Square, ChevronRight, MessageCircle, Settings2, BookOpen, Keyboard, Monitor, LoaderCircle, ExternalLink, HeartHandshake, CircleCheck, Eye, Waves, Plus, Copy, Phone} from 'lucide';
+import {createIcons, Brain, Cat, House, Palette, Coffee, BookHeart, SlidersHorizontal, ShieldCheck, ArrowUpRight, Sparkles, Sun, ChevronDown, MonitorDown, Flower2, Aperture, Maximize2, X, Minimize2, MicOff, Mic, CameraOff, Camera, Volume2, VolumeX, Pin, PinOff, PictureInPicture2, Hand, Heart, Wind, Music2, Timer, AudioLines, Ellipsis, Plug, FileDown, Trash2, ArrowUp, ArrowRight, LockKeyhole, Leaf, Check, Download, Play, Pause, RotateCcw, Moon, CloudRain, CircleHelp, Info, Save, Square, ChevronRight, MessageCircle, Settings2, BookOpen, Keyboard, Monitor, LoaderCircle, ExternalLink, HeartHandshake, CircleCheck, Eye, Waves, Plus, Copy, Phone, Settings, Puzzle, Smile, Zap, ShieldAlert, Crown, FlaskConical, Mic2, Volume1, Bug, Lock} from 'lucide';
 import {MiyuAvatar} from './avatar.js';
+import {MiyuAvatar3D} from './avatar3d.js';
 import {MiyuAudio} from './audio.js';
 
-const ICONS={Cat,House,Palette,Coffee,BookHeart,SlidersHorizontal,ShieldCheck,ArrowUpRight,Sparkles,Sun,ChevronDown,MonitorDown,Flower2,Aperture,Maximize2,X,Minimize2,MicOff,Mic,CameraOff,Camera,Volume2,VolumeX,Pin,PinOff,PictureInPicture2,Hand,Heart,Wind,Music2,Timer,AudioLines,Ellipsis,Plug,FileDown,Trash2,ArrowUp,ArrowRight,LockKeyhole,Leaf,Check,Download,Play,Pause,RotateCcw,Moon,CloudRain,CircleHelp,Info,Save,Square,ChevronRight,MessageCircle,Settings2,BookOpen,Keyboard,Monitor,LoaderCircle,ExternalLink,HeartHandshake,CircleCheck,Eye,Waves,Plus,Copy,Phone};
+const ICONS={Brain,Cat,House,Palette,Coffee,BookHeart,SlidersHorizontal,ShieldCheck,ArrowUpRight,Sparkles,Sun,ChevronDown,MonitorDown,Flower2,Aperture,Maximize2,X,Minimize2,MicOff,Mic,CameraOff,Camera,Volume2,VolumeX,Pin,PinOff,PictureInPicture2,Hand,Heart,Wind,Music2,Timer,AudioLines,Ellipsis,Plug,FileDown,Trash2,ArrowUp,ArrowRight,LockKeyhole,Leaf,Check,Download,Play,Pause,RotateCcw,Moon,CloudRain,CircleHelp,Info,Save,Square,ChevronRight,MessageCircle,Settings2,BookOpen,Keyboard,Monitor,LoaderCircle,ExternalLink,HeartHandshake,CircleCheck,Eye,Waves,Plus,Copy,Phone,Settings,Puzzle,Smile,Zap,ShieldAlert,Crown,FlaskConical,Mic2,Volume1,Bug,Lock};
 const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
 const ic=n=>`<i data-lucide="${n}"></i>`;
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const id=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
 const icons=()=>createIcons({icons:ICONS,attrs:{'stroke-width':1.7}});
 const native=!!window.__MIYU_DESKTOP__;
+const isOwnerBuild=!!window.__MIYU_OWNER_BUILD__;
+const appVersion=window.__MIYU_VERSION__||'1.2.6';
 const sceneNames={room:'Sakura room',garden:'Moonlit garden',studio:'Dream studio'};
 const sceneNotes={room:'A sunlit place to simply be.',garden:'For the beautifully quiet hours.',studio:'A little daydream in soft pink.'};
 const sceneImages={room:'/assets/room-thumb.webp',garden:'/assets/garden-thumb.webp'};
@@ -23,44 +26,52 @@ const FREE_MODELS=[
 ];
 const TOYS=[
   {key:'car',label:'Toy car',ar:'عربية لعبة',emoji:'🚗',keywords:['car','toy car','سيارة','عربية','عربيه','سياره','ماشين']},
-  {key:'ball',label:'Ball',ar:'كرة',emoji:'⚽',keywords:['ball','كرة','كوره']},
-  {key:'teddy',label:'Teddy bear',ar:'دبدوب',emoji:'🧸',keywords:['teddy','bear','دبدوب','دب']},
+  {key:'ball',label:'Ball',ar:'كرة',emoji:'⚽',keywords:['ball','كرة','كوره','كورة']},
+  {key:'teddy',label:'Teddy bear',ar:'دبدوب',emoji:'🧸',keywords:['teddy','bear','دبدوب','دب','تيدي']},
   {key:'book',label:'Story book',ar:'كتاب حكايات',emoji:'📚',keywords:['book','story','كتاب','قصة','قصه']},
-  {key:'rocket',label:'Rocket',ar:'صاروخ',emoji:'🚀',keywords:['rocket','صاروخ','صاروخ']},
-  {key:'flower',label:'Flower',ar:'زهرة',emoji:'🌼',keywords:['flower','زهرة','زهره','ورد']}
+  {key:'rocket',label:'Rocket',ar:'صاروخ',emoji:'🚀',keywords:['rocket','صاروخ']},
+  {key:'flower',label:'Flower',ar:'وردة',emoji:'🌸',keywords:['flower','زهرة','زهره','ورد','وردة']},
+  {key:'puzzle',label:'Puzzle',ar:'بازل',emoji:'🧩',keywords:['puzzle','بازل','لغز']},
+  {key:'balloon',label:'Balloon',ar:'بالونة',emoji:'🎈',keywords:['balloon','بالونة','بلونه','بالون']},
+  {key:'musical',label:'Musical toy',ar:'لعبة موسيقية',emoji:'🎵',keywords:['music','musical','موسيقى','مزيكا','اغنية']}
 ];
 const RUDE_WORDS=[
   'fuck','shit','bitch','asshole','idiot','stupid','dumb','moron','نصاب','كلب','غبي','غبيه','حمار','حمقاء','اهبل','أهبل','خرا','كس','شرموط','يلعن','تباً','تبا','زبالة','وسخ','وسخه'
 ];
 const welcome=()=>({id:id(),role:'assistant',content:'Hey, you. ♡\nI saved you a little spot by the window. No rush, no expectations.\n\nHow has your day been?',at:Date.now(),studio:true});
-const defaults=()=>({version:2,prefs:{scene:'room',palette:'rose',motion:65,zoom:188,animate:true,tracking:true,particles:true,reduced:matchMedia('(prefers-reduced-motion: reduce)').matches,muted:false,volume:65,ambient:'none',ambientVolume:35,speakReplies:false,duplex:true,voice:'',theme:'light'},profile:{age:null,language:'en',guardian:false,completed:false},game:{toy:null,toyLabel:'',toyEmoji:'',respect:100,mood:'cozy',lastToyAt:null},connection:{provider:'preview',endpoint:'http://localhost:11434',model:'qwen3:4b',verified:false},messages:[welcome()],memories:[],focus:{minutes:25,remaining:1500,running:false,end:null,task:'',sessions:0}});
+const defaults=()=>({version:4,prefs:{scene:'room',palette:'rose',motion:65,zoom:112,avatarModel:'studio',animate:true,tracking:true,particles:true,avatar3d:true,reduced:matchMedia('(prefers-reduced-motion: reduce)').matches,muted:false,volume:65,ambient:'none',ambientVolume:35,speakReplies:false,duplex:true,voice:'',theme:'light',highContrast:false,childTheme:false},profile:{age:null,language:'ar',guardian:false,completed:false},game:{toy:null,toyLabel:'',toyEmoji:'',respect:100,mood:'cozy',lastToyAt:null,history:[]},connection:{provider:'preview',endpoint:'http://localhost:11434',model:'qwen3:4b',verified:false},messages:[welcome()],memories:[],focus:{minutes:25,remaining:1500,running:false,end:null,task:'',sessions:0},plugins:[],owner:{unlocked:false,labMode:false,filterControl:true}});
 let state=defaults(), avatar, audio, apiKey='', currentTab='connection', currentModal='', modalCleanup=null, modalFocus=null;
-let saveTimeout, busy=false, chatController=null, cameraStream=null, cameraGeneration=0, recognition=null, micOn=false, cameraOn=false, pinned=false, compact=false, immersive=false, bubbleTimeout, nativeSaving=false;
+let saveTimeout, busy=false, chatController=null, cameraStream=null, cameraGeneration=0, recognition=null, micOn=false, cameraOn=false, pinned=false, compact=false, immersive=false, bubbleTimeout, nativeSaving=false, typingTimeout;
+let ownerUnlocked=false;
 
 async function loadState(){
   try{
     const raw=native&&window.miyuLoad?await window.miyuLoad():(localStorage.getItem(STORE)||localStorage.getItem('miyu.companion.v1'));
     if(!raw)return;
     const saved=typeof raw==='string'?JSON.parse(raw):raw;
-    if(![1,2].includes(saved.version))return;
+    if(![1,2,3,4].includes(saved.version))return;
     const base=defaults();
-    state={...base,...saved,version:2,prefs:{...base.prefs,...saved.prefs},profile:{...base.profile,...saved.profile},game:{...base.game,...saved.game},connection:{...base.connection,...saved.connection},focus:{...base.focus,...saved.focus}};
+    state={...base,...saved,version:4,prefs:{...base.prefs,...saved.prefs},
+profile:{...base.profile,...saved.profile},game:{...base.game,...saved.game},connection:{...base.connection,...saved.connection},focus:{...base.focus,...saved.focus},owner:{...base.owner,...(saved.owner||{})}};
     state.messages=Array.isArray(saved.messages)?saved.messages.filter(m=>m&&['user','assistant','error'].includes(m.role)&&typeof m.content==='string').slice(-120).map(m=>({...m,id:/^[a-z\d]+$/i.test(m.id)?m.id:id(),content:m.content.slice(0,16000)})):[welcome()];
     if(!state.messages.length)state.messages=[welcome()];
     state.memories=Array.isArray(saved.memories)?saved.memories.filter(m=>m&&typeof m.text==='string').slice(0,60).map(m=>({...m,id:/^[a-z\d]+$/i.test(m.id)?m.id:id(),text:m.text.slice(0,500)})):[];
     if(!sceneNames[state.prefs.scene])state.prefs.scene='room';
     if(!['rose','lilac','peach'].includes(state.prefs.palette))state.prefs.palette='rose';
+    if(!['studio','designer'].includes(state.prefs.avatarModel))state.prefs.avatarModel='studio';
+    state.prefs.avatar3d=saved.prefs?.avatar3d!==false;
     if(!['preview','ollama','compatible'].includes(state.connection.provider))state.connection.provider='preview';
     if(!['ar','en'].includes(state.profile.language))state.profile.language='ar';
     if(state.profile.age!==null&&state.profile.age!=='adult')state.profile.age=Math.min(18,Math.max(3,Number(state.profile.age)||8));
     if(state.game?.toy&&!TOYS.some(t=>t.key===state.game.toy.key))state.game.toy=null;
     const savedRespect=Number(state.game.respect);state.game.respect=Number.isFinite(savedRespect)?Math.min(100,Math.max(0,savedRespect)):100;
     state.prefs.duplex=state.prefs.duplex!==false;
-    state.prefs.zoom=Math.min(230,Math.max(95,Number(state.prefs.zoom)||188));
+    if(saved.version<4&&Number(saved.prefs?.zoom)===188)state.prefs.zoom=112;
+    state.prefs.zoom=Math.min(230,Math.max(95,Number(state.prefs.zoom)||112));
     state.prefs.motion=Math.min(100,Math.max(0,Number(state.prefs.motion)||0));
     state.prefs.volume=Math.min(100,Math.max(0,Number(state.prefs.volume)||0));
-    state.connection.verified=false; // A saved endpoint is not proof of a live connection.
-    state.prefs.ambient='none'; // Sound always resumes only after a user gesture.
+    state.connection.verified=false;
+    state.prefs.ambient='none';
     if(state.focus.running&&(!state.focus.end||state.focus.end<Date.now())){state.focus.running=false;state.focus.remaining=0;state.focus.end=null;}
   }catch(e){console.warn('Starting with a clean local state:',e);}
 }
@@ -97,14 +108,16 @@ function confirmDialog(title,text,onConfirm,confirm='Continue',danger=false){
 }
 function applyPrefs(){
   const p=state.prefs;
-  document.documentElement.dataset.theme=p.theme==='dark'?'dark':'light';document.documentElement.classList.toggle('reduced-motion',p.reduced);
+  document.documentElement.dataset.theme=p.theme==='dark'?'dark':(p.theme==='high-contrast'?'high-contrast':(p.theme==='child'?'child':(p.theme==='teen'?'teen':'light')));
+  document.documentElement.classList.toggle('reduced-motion',p.reduced);
+  document.documentElement.classList.toggle('high-contrast',p.theme==='high-contrast');
+  document.documentElement.classList.toggle('child-theme',p.theme==='child');
   $('#stage').dataset.scene=p.scene;$('#scene-label').textContent=sceneNames[p.scene];
   $('#moment-scene-label').textContent=p.scene==='room'?'Somewhere cozy':p.scene==='garden'?'Under the same moon':'A little daydream';
   $('#moment-art').style.backgroundImage=p.scene==='studio'?'linear-gradient(115deg,#f0e7dd,#e5d2de)':`linear-gradient(0deg,#f3eee5 3%,#f3eee5f2 37%,#f6eee840 100%),url("${sceneImages[p.scene]}")`;
   $('#particle-field').style.display=p.particles&&!p.reduced?'':'none';
   const audioBtn=$('#audio-button');audioBtn.innerHTML=ic(p.muted?'volume-x':'volume-2')+`<span>${p.muted?'Sound off':'Sound on'}</span>`;audioBtn.setAttribute('aria-label',p.muted?'Unmute audio':'Mute all audio');audioBtn.setAttribute('aria-pressed',String(p.muted));
-  if(avatar)avatar.configure({motion:p.motion/100,zoom:p.zoom/100,animate:p.animate,tracking:p.tracking,reduced:p.reduced,palette:p.palette});
-  audio?.update(p);$('#memory-count').textContent=state.memories.length;
+  if(avatar)avatar.configure({motion:p.motion/100,zoom:p.zoom/100,animate:p.animate,tracking:p.tracking,reduced:p.reduced,palette:p.palette,scene:p.scene});audio?.update(p);$('#memory-count').textContent=state.memories.length;
   updateProfileUI();updateToyUI();
   $('#sound-tile-status').innerHTML=(p.ambient==='none'?'Find your ambience':p.muted?'Ambience muted':p.ambient==='rain'?'Soft rain is playing':'A gentle breeze is playing')+' '+ic('arrow-up-right');
   icons();
@@ -137,7 +150,8 @@ function findToy(text){
 function animateToy(toy,source='typed'){
   if(!toy)return null;
   state.game.toy={key:toy.key,label:toy.label,ar:toy.ar,emoji:toy.emoji};state.game.toyLabel=toy.label;state.game.toyEmoji=toy.emoji;state.game.lastToyAt=Date.now();state.game.mood='playful';
-  updateToyUI();avatar?.react('hold');showBubble(preferredArabic()?`شوفي! أنا ماسكة ${toy.ar} 🎈`:`Look! I’m holding a ${toy.label.toLowerCase()} 🎈`,7000);
+  state.game.history=state.game.history||[];state.game.history.unshift({toy:toy.key,label:toy.label,ar:toy.ar,emoji:toy.emoji,at:Date.now(),source});state.game.history=state.game.history.slice(0,20);
+  updateToyUI();avatar?.react('hold');showBubble(preferredArabic()?`شوفي! أنا ماسكة ${toy.ar} 🎈`:`Look! I'm holding a ${toy.label.toLowerCase()} 🎈`,7000);
   const stage=$('#toy-stage');stage?.classList.remove('toy-generated');void stage?.offsetWidth;stage?.classList.add('toy-generated');
   setTimeout(()=>{if(stage)stage.classList.remove('toy-generated');},2400);persist();
   return toy;
@@ -145,10 +159,13 @@ function animateToy(toy,source='typed'){
 function updateToyUI(){
   const toy=state.game?.toy, placeholder=$('#toy-placeholder'),generated=$('#generated-toy'),emoji=$('#toy-emoji'),label=$('#toy-label'),action=$('#toy-action-label'),input=$('#toy-input');
   if(!placeholder||!generated)return;
+  avatar?.setToy?.(toy?toy.emoji:null);
   placeholder.hidden=!!toy;generated.hidden=!toy;
   if(toy){emoji.textContent=toy.emoji;label.textContent=preferredArabic()?toy.ar:toy.label;action.textContent=preferredArabic()?`ميوي تلعب بـ ${toy.ar} — حركة مرحة!`:`Miyu is playing with ${toy.label.toLowerCase()} — wiggle wiggle!`;}
   else action.textContent=preferredArabic()?'في انتظار فكرة مرحة…':'Waiting for a playful idea…';
   if(input&&state.profile.language==='ar')input.dir='rtl';
+  // History
+  const historyEl=$('#toy-history');if(historyEl){historyEl.innerHTML=(state.game.history||[]).slice(0,8).map(h=>`<span class="history-chip">${h.emoji} ${preferredArabic()?h.ar:h.label}</span>`).join('');}
 }
 function moderateText(text){
   const source=String(text||'');const normalized=source.toLocaleLowerCase('ar').normalize('NFKC');
@@ -169,7 +186,7 @@ function setProfileFromForm(){
 }
 function openProfile(){
   const current=state.profile.age===null?'':state.profile.age==='adult'?'adult':String(state.profile.age);
-  openModal('A safer little world.','A parent or child chooses the age level. Every level stays kind, non-sexual, and profanity-filtered.',`<form id="profile-form"><div class="info-box">${ic('shield-check')}<div><strong>Privacy first.</strong><br>Age and language stay on this device. They only tune the conversation level and voice language; they are not proof of identity.</div></div><div class="form-two"><div class="form-field"><label for="profile-age">Age level</label><select id="profile-age" required><option value="">Choose an age…</option>${[3,4,5,6,7,8,9,10,11,12,13,14,15,16,17].map(n=>`<option value="${n}" ${current===String(n)?'selected':''}>${n} years · ${n<=12?'Kids safe':'Teen safe'}</option>`).join('')}<option value="adult" ${current==='adult'?'selected':''}>18+ · safe mode</option></select><small>18+ is allowed, but Miyu keeps the game healthy and filters abusive language.</small></div><div class="form-field"><label for="profile-language">Conversation language</label><select id="profile-language"><option value="ar" ${state.profile.language==='ar'?'selected':''}>العربية · Arabic</option><option value="en" ${state.profile.language==='en'?'selected':''}>English</option></select><small>Arabic speech recognition uses the Arabic system speech service when available.</small></div></div><label class="checkbox-info"><input id="profile-guardian" type="checkbox" ${state.profile.guardian?'checked':''}><span>I’m a parent/guardian, or I have permission to choose this profile.</span></label><div class="info-box rose">${ic('heart')}<div><strong>Respect meter</strong><br>Miyu can feel sad or upset in the story when words are hurtful. This is a game reaction, not a real emotion or a punishment.</div></div><button class="button primary wide" type="submit">${ic('check')}Save safe play profile</button></form>`,{name:'profile',size:'wide',footer:`<small>Your profile can be changed any time.</small>${button('Cancel','close-modal')}`});
+  openModal('A safer little world.','A parent or child chooses the age level. Every level stays kind, non-sexual, and profanity-filtered.',`<form id="profile-form"><div class="info-box">${ic('shield-check')}<div><strong>Privacy first.</strong><br>Age and language stay on this device. They only tune the conversation level and voice language; they are not proof of identity.</div></div><div class="form-two"><div class="form-field"><label for="profile-age">Age level</label><select id="profile-age" required><option value="">Choose an age…</option>${[3,4,5,6,7,8,9,10,11,12,13,14,15,16,17].map(n=>`<option value="${n}" ${current===String(n)?'selected':''}>${n} years · ${n<=12?'Kids safe':'Teen safe'}</option>`).join('')}<option value="adult" ${current==='adult'?'selected':''}>18+ · safe mode</option></select><small>18+ is allowed, but Miyu keeps the game healthy and filters abusive language.</small></div><div class="form-field"><label for="profile-language">Conversation language</label><select id="profile-language"><option value="ar" ${state.profile.language==='ar'?'selected':''}>العربية · Arabic</option><option value="en" ${state.profile.language==='en'?'selected':''}>English</option></select><small>Arabic speech recognition uses the Arabic system speech service when available.</small></div></div><label class="checkbox-info"><input id="profile-guardian" type="checkbox" ${state.profile.guardian?'checked':''}><span>I'm a parent/guardian, or I have permission to choose this profile.</span></label><div class="info-box rose">${ic('heart')}<div><strong>Respect meter</strong><br>Miyu can feel sad or upset in the story when words are hurtful. This is a game reaction, not a real emotion or a punishment.</div></div><button class="button primary wide" type="submit">${ic('check')}Save safe play profile</button></form>`,{name:'profile',size:'wide',footer:`<small>Your profile can be changed any time.</small>${button('Cancel','close-modal')}`});
   $('#profile-form').onsubmit=e=>{e.preventDefault();setProfileFromForm();};
 }
 function openPlayLab(){
@@ -200,14 +217,46 @@ function showBubble(text,ms=5500){
 }
 function reaction(action){
   avatar?.react(action);
-  const reactions={hello:['There you are. ♡','Happy to see you'],pat:['A little kindness goes a long way. ♡','Feeling appreciated'],cheer:['One small step still counts.','Cheering you on'],rest:['Breathe in. Let the world wait.','Taking it slow'],dance:['A little happy dance, just because!','Feeling playful'],focus:['One thing at a time. You’ve got this.','Quiet company']};
+  const reactions={hello:['There you are. ♡','Happy to see you'],pat:['A little kindness goes a long way. ♡','Feeling appreciated'],cheer:['One small step still counts.','Cheering you on'],rest:['Breathe in. Let the world wait.','Taking it slow'],dance:['A little happy dance, just because!','Feeling playful'],focus:['One thing at a time. You’ve got this.','Quiet company'],hold:['Wiggle wiggle! 🎈','Playing with toys'],think:['Hmm… let me think about that.','Thinking it through'],surprise:['Oh! That’s a lovely surprise. ♡','A little surprised'],sleep:['A tiny nap… zzz','Dozing off'],sad:['I’m here. We can take it slow.','Feeling a little blue']};
   const [bubble,mood]=reactions[action]||reactions.hello;
   showBubble(bubble,action==='rest'?10000:6500);$('#mood-label').textContent=mood;
   setTimeout(()=>{if($('#mood-label').textContent===mood)$('#mood-label').textContent='Feeling cozy';},9000);
   $$('.interaction-row button').forEach(b=>b.classList.toggle('active',b.dataset.reaction===action));setTimeout(()=>$$('.interaction-row button').forEach(b=>b.classList.remove('active')),1700);
-  if(['pat','cheer','dance'].includes(action)&&!state.prefs.reduced)hearts();
-  if(action==='dance')audio?.chime();else audio?.play(action);
+  if(['pat','cheer','dance','hold','surprise'].includes(action)&&!state.prefs.reduced)hearts();
+  if(action==='dance'||action==='surprise')audio?.chime();else audio?.play(action);
   if(action==='rest')openBreathing();
+}
+function reactionFor(text){
+  const s=String(text||'').toLocaleLowerCase('ar');
+  if(/surprise|wow|amazing|omg|مدهش|رائع|يااه|سبحان/.test(s))return 'surprise';
+  if(/sorry|sad|miss you|lonely|آسف|اسف|حزين|زعلان|متضايق|وحيد/.test(s))return 'sad';
+  if(/congrat|well done|proud|great job|مبروك|أحسنت|احسنت|فخور/.test(s))return 'cheer';
+  if(/dance|music|رقص|موسيقى|اغنية|أغنية/.test(s))return 'dance';
+  if(/maybe|perhaps|hmm|wonder|think|ربما|أظن|اظن|تفكير|ممكن/.test(s))return 'think';
+  return 'hello';
+}
+function canUseWebGL(){try{return !!document.createElement('canvas').getContext('webgl2');}catch{return false;}}
+function avatarOptions(){const p=state.prefs;return {motion:p.motion/100,zoom:p.zoom/100,animate:p.animate,tracking:p.tracking,reduced:p.reduced,palette:p.palette,scene:p.scene,modelUrl:p.avatarModel==='designer'?'./assets/miyu-user-rigged.glb':'./assets/miyu.glb'};}
+function bindCanvas(){
+  const canvas=$('#avatar-canvas');if(!canvas)return;
+  canvas.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();reaction('pat');}};
+  canvas.onclick=avatar?.mode==='3d'?null:()=>reaction('pat');
+}
+function mountAvatar(force2d=false){
+  try{avatar?.dispose?.();}catch{}
+  const old=$('#avatar-canvas'),canvas=old.cloneNode(false);old.replaceWith(canvas);
+  const use3d=!force2d&&state.prefs.avatar3d!==false&&canUseWebGL();
+  if(use3d){
+    const a=new MiyuAvatar3D(canvas,avatarOptions());
+    a.onPat=()=>reaction('pat');
+    avatar=a;
+    a.ready.then(()=>{if(avatar===a&&currentModal==='personalize')updateLookPreview();}).catch(e=>{console.warn('3D character unavailable, using the 2D character:',e);if(avatar===a)mountAvatar(true);});
+  }else{
+    avatar=new MiyuAvatar(canvas,avatarOptions());
+    avatar.ready.catch(e=>{console.error('Avatar loading:',e);toast('The character artwork could not load. Try reopening the app.','info',6500);});
+  }
+  document.body.classList.toggle('avatar-3d',avatar?.mode==='3d');
+  bindCanvas();updateToyUI();
 }
 function hearts(){
   for(let i=0;i<5;i++){const e=document.createElement('span');e.className='reaction-heart';e.textContent=i%2?'♡':'✧';e.style.left=(47+Math.random()*27)+'%';e.style.top=(24+Math.random()*25)+'%';e.style.setProperty('--dx',(Math.random()*80-40)+'px');e.style.animationDelay=i*.1+'s';$('#particle-field').append(e);setTimeout(()=>e.remove(),2500);}
@@ -224,7 +273,7 @@ function renderMessages(){
     return `<article class="message ${m.role==='user'?'user':m.role==='error'?'error':''}">${assistant?'<img class="message-avatar" src="/assets/avatar.webp" alt="">':''}<div class="message-main"><div class="message-author">${m.role==='user'?'You':m.role==='error'?'Connection note':'Miyu'}<span>${esc(timeLabel(m.at))}</span></div><div class="message-bubble">${esc(m.content)}</div>${assistant?`<div class="message-actions"><button data-replay="${m.id}" title="Read aloud">${ic('volume-2')} Listen</button><button data-keep="${m.id}" title="Save a quote to Little memories">${ic('heart')} Keep this</button></div>`:''}</div></article>`;
   }).join('');
   if(state.messages.length===1){
-    container.innerHTML+=`<div class="suggestions"><button data-suggestion="Tell me about yourself">Tell me about yourself ${ic('arrow-up-right')}</button><button data-suggestion="Let’s unwind for a moment">Let’s unwind ${ic('leaf')}</button><button data-suggestion="Keep me company while I focus">Keep me company ${ic('coffee')}</button></div><div class="conversation-note"><span>✧</span>No perfect words needed.</div>`;
+    container.innerHTML+=`<div class="suggestions"><button data-suggestion="Tell me about yourself">Tell me about yourself ${ic('arrow-up-right')}</button><button data-suggestion="Let’s unwind for a moment">Let’s unwind ${ic('leaf')}</button><button data-suggestion="Keep me company while I focus">Keep me company ${ic('coffee')}</button><button data-suggestion="امسكي عربية لعبة">امسكي عربية لعبة 🚗</button></div><div class="conversation-note"><span>✧</span>No perfect words needed.</div>`;
   }
   if(busy)container.innerHTML+=`<article class="message" id="typing-message"><img class="message-avatar" src="/assets/avatar.webp" alt=""><div class="message-main"><div class="message-author">${state.connection.provider==='preview'?'A little preview reply':'Miyu is thinking'}</div><div class="message-bubble"><div class="typing-dots"><i></i><i></i><i></i></div></div></div></article>`;
   icons();requestAnimationFrame(()=>container.scrollTop=container.scrollHeight);
@@ -238,19 +287,17 @@ function previewReply(text){
   if(/suicid|kill myself|end my life|hurt myself|انتحار|أؤذي نفسي|اذي نفسي/.test(s))return 'أنا آسفة إنك بتمري بوقت صعب. سلامتك أهم شيء. إذا كنتِ في خطر فوري، تواصلي مع خدمات الطوارئ المحلية أو شخص بالغ موثوق الآن. أنا شخصية رقمية ولست خدمة طوارئ أو مختصة.';
   if(/yourself|who are you|your name|how old|من انتي|من أنت|اسمك|كم عمرك/.test(s))return replyArabic(text)?'أنا ميوي، شخصية رقمية خيالية ورفيقة لعب لطيفة. عمري هنا مجرد إعداد للشخصية، وليس إنسانة حقيقية. أقدر أفهم العربية، ألعب معك، وأساعدك على التنفس أو التركيز. ♡':'I’m Miyu Hoshino, a fictional digital play companion. I’m not a real person, but I can understand Arabic, play safely, and help with a calm focus moment. ♡';
   if(/camera|see me|watch me|كاميرا|تشوفيني/.test(s))return replyArabic(text)?'الكاميرا للمعاينة المحلية فقط. لا أستطيع رؤيتها ولا يتم تسجيلها أو إرسالها لنموذج AI.':'Your camera preview is just for you. I can’t see it, and this app never records or sends camera frames to an AI model.';
-  if(/suicid|kill myself|end my life|hurt myself/.test(s))return 'I’m sorry you’re going through this. Your safety matters. If you might hurt yourself or are in immediate danger, please contact local emergency services or go to the nearest emergency department. Reach out to someone you trust and ask them to stay with you. I’m only a digital companion, not an emergency or professional support service.';
-  if(/yourself|who are you|your name|how old/.test(s))return replyArabic(text)?'أنا ميوي، شخصية رقمية خيالية بتحب الصباح الهادئ والحكايات واللعب اللطيف. أنا مش إنسانة حقيقية، لكن أقدر أفهم العربية وألعب معك بأمان. ♡':'I’m Miyu Hoshino — a fictional digital play companion with a soft spot for quiet mornings, stories, and gentle games. I’m not a real person, but I can understand Arabic and play safely. This is still scripted preview mode, so connect a local model for open-ended chat. ♡';
-  if(/camera|see me|watch me/.test(s))return 'Your camera preview is just for you. I can’t see it, and this app never records or sends camera frames to an AI model. You can turn it off at any time. ♡';
   if(/unwind|relax|breathe|tired|exhausted|استرخ|راحة|تنفس|تعبان|تعبانة/.test(s)){showBubble(replyArabic(text)?'خدي نفساً هادئاً':'You don’t have to rush this moment.');return replyArabic(text)?'خلّينا نخلي اللحظة أهدى. ارخي كتافك وخدي نفساً مريحاً، ومش لازم تنجزي أي شيء الآن. ♡':'Let’s make this a softer moment. Unclench your jaw, let your shoulders drop, and take one comfortable breath. ♡';}
   if(/focus|study|work|productiv|concentrat|مذاكرة|مذاكر|شغل|تركيز/.test(s))return replyArabic(text)?'خطوة صغيرة في كل مرة. اختاري مهمة بسيطة وافتحي Focus room، وأنا هفضل جنبك بهدوء. وقتك كفاية.':'One small thing at a time. Choose a task that feels manageable, open the Focus room, and we’ll make a little space for it.';
-  if(/sad|lonely|bad day|stressed|anxious|upset/.test(s))return 'That sounds like a hard moment. A little pause might help: some water, a stretch, or a message to someone you trust. You don’t need perfect words to reach out.\n\nI’m in scripted preview mode, so I can’t really follow the details yet, but the “Just breathe” button is here for a quiet minute. ♡';
-  if(/thank|sweet|cute|love the|beautiful/.test(s))return 'A little kindness, just for me? ♡ Thank you.\n\nTry a head pat or the happy dance — those are two of my favorite little reactions.';
-  if(/joke|funny|laugh/.test(s)){const jokes=['Why did the cat sit on the computer? To keep an eye on the mouse.\n\nA tiny joke. A very tiny amount of dignity lost. ♡','What do you call a pile of kittens? A meow-ntain.\n\nI’ll see myself back to the window now.','I tried to organize my books by mood.\n\nThey’re all on the “just one more chapter” shelf.'];return jokes[Math.floor(Math.random()*jokes.length)];}
+  if(/sad|lonely|bad day|stressed|anxious|upset|زعلان|زعلانه|حزين|متضايق/.test(s))return replyArabic(text)?'حاسة إنك متضايق شوية. خدي لحظة: اشربي مية، اتمددي، أو كلمي حد تثقي فيه. مش لازم كلام مثالي عشان تطلبي المساعدة. ♡':'That sounds like a hard moment. A little pause might help: some water, a stretch, or a message to someone you trust. You don’t need perfect words to reach out.\n\nI’m in scripted preview mode, so I can’t really follow the details yet, but the “Just breathe” button is here for a quiet minute. ♡';
+  if(/thank|sweet|cute|love the|beautiful|شكرا|جميلة|حلوة/.test(s))return replyArabic(text)?'كلام لطيف عشاني؟ ♡ شكراً! جرّبي تربتي على راسي أو رقصة سعيدة — دول من أحب الحركات عندي.':'A little kindness, just for me? ♡ Thank you.\n\nTry a head pat or the happy dance — those are two of my favorite little reactions.';
+  if(/joke|funny|laugh|نكتة|اضحك/.test(s)){const jokes=['Why did the cat sit on the computer? To keep an eye on the mouse.\n\nA tiny joke. A very tiny amount of dignity lost. ♡','What do you call a pile of kittens? A meow-ntain.\n\nI’ll see myself back to the window now.','مرة واحد راح للدكتور قاله يا دكتور كل ما أشرب شاي أحس بدوخة، قاله جرّب تقلّب المعلقة قبل ما تشرب! 😸'];return jokes[Math.floor(Math.random()*jokes.length)];}
   if(/remember|my name is|call me/.test(s))return 'You can choose exactly what I remember in Little memories. Add your name, a favorite activity, or a note for later.\n\nThose notes stay on this device, and are only shared with the model you choose when you use real AI chat. Nothing is saved as a memory automatically.';
   if(/how are you/.test(s))return 'In character? Cozy cardigan, sunny window, excellent company. ♡\n\nI’m a digital character rather than a person with feelings — but making this a comfortable little space is what I’m here for.';
-  if(/^(hi|hey|hello|good morning|good evening|yo|اهلا|أهلا|مرحبا|هاي|ازيك|إزيك)[!.,\s]*$/.test(s))return replyArabic(text)?'أهلاً! أنا ميوي مبسوطة إنك هنا. تحبي نلعب في Play Lab، نسمع حكاية، ولا ناخد وقت هادئ؟ ♡':'Hey, you. It’s nice to have a little company. ♡\n\nWant to explore my room, hear a silly joke, or settle in for some focus time?';
-  if(/music|rain|sound|ambien/.test(s))return 'A little rain at the window sounds nice, doesn’t it? Open “A softer soundtrack” below my room to try soft rain or a gentle breeze.\n\nThey’re made right here on your device, with no streaming or music subscription needed.';
-  if(/day|today|date|time/.test(s))return `A little moment just for today: it’s ${new Intl.DateTimeFormat(undefined,{weekday:'long',month:'long',day:'numeric'}).format(new Date())}.\n\nIn preview mode I only have a few prepared replies. Connect a model if you’d like to really talk about your day — or just enjoy the room for a while. ♡`;
+  if(/^(hi|hey|hello|good morning|good evening|yo|اهلا|أهلا|مرحبا|هاي|ازيك|إزيك|السلام عليكم)[!.,\s]*$/.test(s))return replyArabic(text)?'أهلاً! أنا ميوي مبسوطة إنك هنا. تحبي نلعب في Play Lab، نسمع حكاية، ولا ناخد وقت هادئ؟ ♡':'Hey, you. It’s nice to have a little company. ♡\n\nWant to explore my room, hear a silly joke, or settle in for some focus time?';
+  if(/music|rain|sound|ambien|مطر|موسيقى/.test(s))return 'A little rain at the window sounds nice, doesn’t it? Open “A softer soundtrack” below my room to try soft rain or a gentle breeze.\n\nThey’re made right here on your device, with no streaming or music subscription needed.';
+  if(/day|today|date|time|النهارده|اليوم/.test(s))return `A little moment just for today: it’s ${new Intl.DateTimeFormat(undefined,{weekday:'long',month:'long',day:'numeric'}).format(new Date())}.\n\nIn preview mode I only have a few prepared replies. Connect a model if you’d like to really talk about your day — or just enjoy the room for a while. ♡`;
+  if(/youtube|يوتيوب/.test(s))return replyArabic(text)?'أقدر أفتح يوتيوب لك باستخدام Intent (في Android) أو رابط. أنا لا أتحكم بمحتوى يوتيوب ولا أقرأ بياناته.':'I can open YouTube for you via Intent (Android) or link. I don’t control YouTube content or read its data.';
   return replyArabic(text)?'أنا لسه في وضع المعاينة، لكن أقدر أفهم العربية ونلعب معاً. جرّبي “امسكي عربية لعبة” أو افتحي Play Lab. ولحوار مفتوح، اختاري نموذجاً محلياً مجانياً من Settings → AI connection. ♡':'I’m still in scripted preview mode, so I can’t give that a proper, thoughtful answer yet.\n\nOpen Settings → AI connection to connect a local Ollama model or your own AI API. Meanwhile, my animations, voice reactions, scenes, and focus tools are all ready to try. ♡';
 }
 function systemPrompt(){
@@ -303,7 +350,7 @@ async function sendMessage(text){
       finally{clearTimeout(timer);}
     }
     reply=cleanModelText(reply);
-    state.messages.push({id:id(),role:'assistant',content:reply,at:Date.now()});avatar?.react('hello');audio?.speak(reply);
+    state.messages.push({id:id(),role:'assistant',content:reply,at:Date.now()});avatar?.react(reactionFor(reply));audio?.speak(reply);
   }catch(error){
     if(chatController.signal.aborted){toast(chatController.signal.reason==='timeout'?'The model took too long. You can try again.':'Reply stopped.','square');}
     else{
@@ -326,10 +373,20 @@ function openScenes(){
   openModal('Somewhere you can simply be.','A change of scenery. A different kind of quiet.',`<div class="scene-options">${Object.keys(sceneNames).map(scene=>`<button class="scene-option ${state.prefs.scene===scene?'selected':''}" data-scene-select="${scene}">${sceneImages[scene]?`<img src="${sceneImages[scene]}" alt="${sceneNames[scene]}">`:'<div class="studio-thumbnail">✧</div>'}${state.prefs.scene===scene?`<span class="selected-check">${ic('check')}</span>`:''}<strong>${sceneNames[scene]}</strong><small>${sceneNotes[scene]}</small></button>`).join('')}</div><div class="divider"></div>${toggle('particles','A little atmosphere','Soft drifting petals and little points of light.')}`,{name:'scenes',footer:`<small>Original scenery, available offline.</small>${button('This feels like home','close-modal',true,'check')}`});
 }
 function openPersonalize(){
-  openModal('Perfectly, a little more you.','Her signature look. Your own little touches.',`<div class="personalize-layout"><div class="look-preview"><img id="look-preview-image" src="/assets/miyu.webp" alt="Miyu’s signature cardigan outfit"><div class="look-label">The signature cardigan<small>One look · three gentle palettes</small></div></div><div><h3 class="subheading">A shade of your own</h3><p class="sub-description">Subtle color accents, same familiar Miyu.</p><div class="palette-options">${[['rose','Petal pink','#e4b4bd'],['lilac','Soft lilac','#c4b4dc'],['peach','Peach cream','#e6bda6']].map(([key,name,color])=>`<button class="palette-button ${state.prefs.palette===key?'selected':''}" data-palette="${key}"><span class="palette-swatch" style="background:${color}"></span>${name}</button>`).join('')}</div>${range('zoom','A little closer',95,230)}${range('motion','Animation softness',0,100)}<div class="motion-grid">${toggle('animate','Idle animation')}${toggle('tracking','Follow your cursor')}${toggle('particles','Drifting petals')}${toggle('reduced','Reduced motion')}</div></div></div><div class="divider"></div><div class="setting-row"><div><strong>Your interface, your light</strong><small>Choose the atmosphere around her room.</small></div><div class="button-row"><button class="button ${state.prefs.theme==='light'?'primary':''}" data-theme-select="light">${ic('sun')} Day</button><button class="button ${state.prefs.theme==='dark'?'primary':''}" data-theme-select="dark">${ic('moon')} Night</button></div></div>`,{name:'personalize',size:'wide',footer:`<small>Changes save automatically on this device.</small>${button('Lovely. All done.','close-modal',true,'check')}`});
+  openModal('Perfectly, a little more you.','Her signature look. Your own little touches.',`<div class="personalize-layout"><div class="look-preview"><img id="look-preview-image" src="/assets/miyu.webp" alt="Miyu’s signature cardigan outfit"><div class="look-label"><span id="look-model-title">The signature cardigan</span><small id="look-model-note">One look · three gentle palettes</small></div></div><div><h3 class="subheading">A shade of your own</h3><p class="sub-description">Subtle color accents, same familiar Miyu.</p><div class="palette-options">${[['rose','Petal pink','#e4b4bd'],['lilac','Soft lilac','#c4b4dc'],['peach','Peach cream','#e6bda6']].map(([key,name,color])=>`<button class="palette-button ${state.prefs.palette===key?'selected':''}" data-palette="${key}"><span class="palette-swatch" style="background:${color}"></span>${name}</button>`).join('')}</div>${range('zoom','A little closer',95,230)}${range('motion','Animation softness',0,100)}<div class="form-field"><label for="avatar-model-choice">Character model</label><select id="avatar-model-choice" data-pref="avatarModel"><option value="studio" ${state.prefs.avatarModel==='studio'?'selected':''}>Miyu Studio · expressive chibi rig</option><option value="designer" ${state.prefs.avatarModel==='designer'?'selected':''}>My Design · uploaded model, newly rigged</option></select><small>The uploaded design keeps its painted face mask and has no eye or mouth morphs; the studio rig adds expressive face shapes and springy hair.</small></div><div class="motion-grid">${toggle('animate','Idle animation')}${toggle('tracking','Follow your cursor')}${toggle('particles','Drifting petals')}${toggle('reduced','Reduced motion')}${toggle('avatar3d','3D character','Real-time rigged model with hair physics. Turn off for the classic 2D artwork.')}</div></div></div><div class="divider"></div><div class="setting-row"><div><strong>Your interface, your light</strong><small>Choose the atmosphere around her room.</small></div><div class="button-row"><button class="button ${state.prefs.theme==='light'?'primary':''}" data-theme-select="light">${ic('sun')} Day</button><button class="button ${state.prefs.theme==='dark'?'primary':''}" data-theme-select="dark">${ic('moon')} Night</button><button class="button ${state.prefs.theme==='high-contrast'?'primary':''}" data-theme-select="high-contrast">${ic('eye')} High Contrast</button></div></div><div class="setting-row"><div><strong>Themes by age</strong><small>Child-friendly, Teen, Adult Owner</small></div><div class="button-row"><button class="button ${state.prefs.theme==='child'?'primary':''}" data-theme-select="child">${ic('smile')} Child</button><button class="button ${state.prefs.theme==='teen'?'primary':''}" data-theme-select="teen">${ic('zap')} Teen</button><button class="button ${state.prefs.theme==='adult'?'primary':''}" data-theme-select="adult">${ic('crown')} Adult</button></div></div>`,{name:'personalize',size:'wide',footer:`<small>Changes save automatically on this device.</small>${button('Lovely. All done.','close-modal',true,'check')}`});
   updateLookPreview();
 }
-function updateLookPreview(){const el=$('#look-preview-image');if(el)el.style.filter=state.prefs.palette==='lilac'?'hue-rotate(15deg)':state.prefs.palette==='peach'?'hue-rotate(-10deg)':'none';}
+function updateLookPreview(){
+  const el=$('#look-preview-image');if(!el)return;
+  const designer=state.prefs.avatarModel==='designer';
+  const title=$('#look-model-title'),note=$('#look-model-note');
+  if(title)title.textContent=designer?'Your uploaded design':'The signature cardigan';
+  if(note)note.textContent=designer?'Original painted look · face mask retained':'One look · three gentle palettes';
+  $$('.palette-button').forEach(b=>{b.disabled=designer;b.title=designer?'Palette changes apply to the studio model only':'';});
+  const live=avatar?.mode==='3d'&&avatar.loaded?avatar.lookPreview(state.prefs.palette):null;
+  if(live){el.src=live;el.style.filter='none';el.style.objectPosition='center top';return;}
+  el.style.filter=state.prefs.palette==='lilac'?'hue-rotate(15deg)':state.prefs.palette==='peach'?'hue-rotate(-10deg)':'none';
+}
 function openSound(){
   openModal('A softer soundtrack.','A little atmosphere, made right on your device.',`<div class="sound-options">${[['none','A little silence','Nothing to fill.','moon'],['rain','Soft rain','Window-side weather.','cloud-rain'],['breeze','Gentle breeze','A slow exhale.','wind']].map(([key,name,desc,icon])=>`<button class="sound-option ${state.prefs.ambient===key?'selected':''}" data-ambient="${key}">${ic(icon)}<strong>${name}</strong><small>${desc}</small></button>`).join('')}</div>${range('ambientVolume','Ambience volume',0,100)}<p class="sound-footer">These are locally generated soundscapes, not music tracks. They stop when you close the app. The Sound button mutes both ambience and Miyu’s voice.</p>`,{name:'sound',footer:`<small>No streaming. No subscriptions.</small>${button('Settle in','close-modal',true)}`});
 }
@@ -366,28 +423,45 @@ function openMemories(prefill=''){
   openModal('The little things, remembered.','Only what you choose to keep. Nothing more.',`<div class="info-box">${ic('book-heart')}<div>Notes stay on this device. When you use real AI chat, your saved notes are included as context for your chosen model. In preview mode, nothing is sent.</div></div><form id="memory-form"><div class="form-field"><label for="memory-input">Something worth keeping</label><textarea id="memory-input" maxlength="500" rows="2" placeholder="A name, a favorite little thing, a quote…">${esc(prefill)}</textarea><small>Up to 500 characters. Please don’t save passwords or sensitive secrets here.</small></div><div class="button-row"><button class="button primary" type="submit">${ic('plus')}Keep this memory</button><span class="sub-description" style="margin:0">${state.memories.length} of 60 notes</span></div></form><div class="divider"></div><div id="memory-list">${state.memories.length?state.memories.slice().reverse().map(m=>`<article class="memory-card">${ic('book-heart')}<div><p>${esc(m.text)}</p><small>Kept ${esc(new Date(m.at).toLocaleDateString(undefined,{month:'short',day:'numeric',year:'numeric'}))}</small></div><button class="icon-button" data-delete-memory="${m.id}" aria-label="Delete this memory" title="Delete memory">${ic('trash-2')}</button></article>`).join(''):`<div class="memory-empty">${ic('book-open')}<h3>A little space for your story.</h3><p>Your notes will appear here when you choose to save one.</p></div>`}</div>`,{name:'memories',footer:`${button('Export memories','export-memories',false,'file-down')}${button('All tucked away','close-modal',true)}`});
   $('#memory-form').onsubmit=e=>{e.preventDefault();const text=$('#memory-input').value.trim();if(!text){$('#memory-input').focus();return;}if(state.memories.length>=60){toast('Your notebook has 60 notes. Remove a note to make room for another.','info');return;}state.memories.push({id:id(),text,at:Date.now()});persist();applyPrefs();openMemories();toast('A little memory, safely kept on this device.','book-heart');};
 }
-function settingsSidebar(tab){return `<div class="settings-tabs" role="tablist" aria-label="Settings sections">${[['connection','AI connection','plug'],['voice','Voice & sound','audio-lines'],['privacy','Privacy & data','shield-check'],['about','About Miyu','cat']].map(([key,name,icon])=>`<button class="settings-tab ${tab===key?'active':''}" data-settings-tab="${key}" role="tab" aria-selected="${tab===key}">${ic(icon)}${name}</button>`).join('')}</div>`;}
+function settingsSidebar(tab){return `<div class="settings-tabs" role="tablist" aria-label="Settings sections">${[['connection','AI connection','plug'],['voice','Voice & sound','audio-lines'],['privacy','Privacy & data','shield-check'],['themes','Themes','palette'],['plugins','Plugins','puzzle'],['owner','Owner Admin','crown'],['about','About Miyu','cat']].map(([key,name,icon])=>`<button class="settings-tab ${tab===key?'active':''}" data-settings-tab="${key}" role="tab" aria-selected="${tab===key}">${ic(icon)}${name}</button>`).join('')}</div>`;}
 function connectionFields(){
   const c=state.connection;
   return `<h3>Your model. Your choice.</h3><p class="sub-description">Use a private local model, or bring an API from a provider you trust. No subscription to this app is required.</p><div class="free-models"><div class="field-label">Free local starters · powered by Ollama</div><div class="free-model-grid">${FREE_MODELS.map(model=>`<button type="button" class="free-model-card" data-free-model="${model.model}"><span>${model.emoji}</span><strong>${model.name}</strong><small>${model.note}</small></button>`).join('')}</div><small class="free-model-note">These model files are free to download but are not bundled in Miyu. Install Ollama, then run one model once on your device.</small></div><div class="form-field"><label for="ai-provider">Conversation mode</label><select id="ai-provider"><option value="preview" ${c.provider==='preview'?'selected':''}>Offline preview · scripted replies</option><option value="ollama" ${c.provider==='ollama'?'selected':''}>Ollama · your local AI</option><option value="compatible" ${c.provider==='compatible'?'selected':''}>OpenAI-compatible API</option></select></div><div id="model-fields" ${c.provider==='preview'?'hidden':''}><div class="form-field"><label for="ai-endpoint">${c.provider==='ollama'?'Ollama server address':'API base URL'}</label><input id="ai-endpoint" type="url" autocomplete="off" spellcheck="false" value="${esc(c.endpoint)}" placeholder="${c.provider==='ollama'?'http://localhost:11434':'https://api.openai.com/v1'}"><small>${c.provider==='ollama'?'Install Ollama separately and run a model first.':'Enter the base URL, usually ending in /v1. Remote connections must use HTTPS.'}</small></div><div class="form-field"><label for="ai-model">Model name</label><input id="ai-model" autocomplete="off" spellcheck="false" value="${esc(c.model)}" placeholder="${c.provider==='ollama'?'qwen3:4b':'gpt-4.1-mini'}"></div><div class="form-field" id="key-field" ${c.provider==='ollama'?'hidden':''}><label for="ai-key">API key <span style="font-size:8px;color:var(--muted);font-weight:400">· session only</span></label><input id="ai-key" type="password" autocomplete="new-password" spellcheck="false" value="${esc(apiKey)}" placeholder="Paste your own API key"><small>Never written to disk or included in exports. Closing Miyu clears this key. Your provider may charge for requests.</small></div><div class="button-row"><button class="button" id="test-connection">${ic('plug')}Send a test greeting</button></div><p id="connection-result" class="test-result" role="status"></p></div><div id="preview-explanation" ${c.provider!=='preview'?'hidden':''} class="info-box">${ic('sparkles')}<div><strong>A little preview, not a language model.</strong><br>Animations, studio voice reactions, ambience, and focus tools work offline. Preview chat uses a small set of prepared replies. Choose a model above for open-ended conversations.</div></div><div class="divider"></div><p class="sound-footer">${native?'The desktop app connects directly to the endpoint you choose.':'Browser connections require your provider to allow CORS. Use the Windows app if a browser blocks your local model.'} Chat text and saved notes are sent only when you ask for a reply. Camera video is never sent.</p>`;
 }
 function voiceFields(){
   const voices=('speechSynthesis' in window)?speechSynthesis.getVoices():[];
-  return `<h3>A voice in your little corner.</h3><p class="sub-description">Miyu’s studio voice brings her reactions to life. Conversation playback uses voices available on your device, including Arabic voices when your OS provides one.</p><div class="info-box rose">${ic('audio-lines')}<div><strong>Miyu · studio voice</strong><br>A consistent, pre-recorded voice for greetings, head pats, encouragement, breathing, and focus.</div></div><div class="button-row" style="margin-bottom:22px"><button class="button" data-action="preview-voice">${ic('play')}Meet her voice</button><button class="button" data-action="stop-voice">${ic('square')}Stop voice</button></div>${range('volume','Master volume',0,100)}${toggle('muted','Mute all sound','A quiet room. No voice, ambience, or chimes.')}${toggle('speakReplies','Read conversation replies aloud','Uses your device’s text-to-speech voice, not the studio voice.')}${toggle('duplex','Listen while Miyu speaks','Keep the opt-in microphone session open while a reply is spoken; nothing is sent automatically.')}<div class="form-field"><label for="device-voice">Conversation voice</label><select id="device-voice"><option value="">Automatic · English voice</option>${voices.map(v=>`<option value="${esc(v.voiceURI)}" ${state.prefs.voice===v.voiceURI?'selected':''}>${esc(v.name)} · ${esc(v.lang)}</option>`).join('')}</select><small>${voices.length?'Voice availability and quality depend on your operating system.':'No device voices reported yet. Studio reactions will still work.'}</small></div><div class="divider"></div><p class="sound-footer">Microphone dictation uses the browser or operating system’s speech service. That service may process audio online. Dictation is opt-in and fills the text box; it does not automatically send your words.</p>`;
+  return `<h3>A voice in your little corner.</h3><p class="sub-description">Miyu’s studio voice brings her reactions to life. Conversation playback uses voices available on your device, including Arabic voices when your OS provides one.</p><div class="info-box rose">${ic('audio-lines')}<div><strong>Miyu · studio voice</strong><br>A consistent, pre-recorded voice for greetings, head pats, encouragement, breathing, and focus.</div></div><div class="button-row" style="margin-bottom:22px"><button class="button" data-action="preview-voice">${ic('play')}Meet her voice</button><button class="button" data-action="stop-voice">${ic('square')}Stop voice</button></div>${range('volume','Master volume',0,100)}${toggle('muted','Mute all sound','A quiet room. No voice, ambience, or chimes.')}${toggle('speakReplies','Read conversation replies aloud','Uses your device’s text-to-speech voice, not the studio voice.')}${toggle('duplex','Listen while Miyu speaks','Keep the opt-in microphone session open while a reply is spoken; nothing is sent automatically.')}<div class="form-field"><label for="device-voice">Conversation voice</label><select id="device-voice"><option value="">Automatic · English voice</option>${voices.map(v=>`<option value="${esc(v.voiceURI)}" ${state.prefs.voice===v.voiceURI?'selected':''}>${esc(v.name)} · ${esc(v.lang)}</option>`).join('')}</select><small>${voices.length?'Voice availability and quality depend on your operating system.':'No device voices reported yet. Studio reactions will still work.'}</small></div><div class="divider"></div><div class="setting-row"><div><strong>Audio Focus</strong><small>Respects system audio focus, pauses when other media plays</small></div>${ic('volume-1')}</div><div class="setting-row"><div><strong>Microphone permission</strong><small>Opt-in, stops when app closed or overlay hidden (if chosen). No background mic without notification.</small></div>${ic('mic-2')}</div><div class="divider"></div><p class="sound-footer">Microphone dictation uses the browser or operating system’s speech service. That service may process audio online. Dictation is opt-in and fills the text box; it does not automatically send your words. No raw audio files saved.</p>`;
 }
 function privacyFields(){
   return `<h3>Company, without the guesswork.</h3><p class="sub-description">Miyu is a companion, not a window into your device.</p><div class="info-box">${ic('shield-check')}<div><strong>Camera and microphone start off.</strong><br>Camera is a local preview only — no recording, screenshots, uploads, face detection, or AI vision. Microphone dictation starts only after you ask.</div></div><div class="setting-row"><div><strong>Local conversation & memories</strong><small>${state.messages.length} messages · ${state.memories.length} explicitly saved notes<br>${native?'Protected with Windows user-level encryption in your local app data folder.':'Stored in this browser’s local storage.'} Keep your device account secure.</small></div>${ic('lock-keyhole')}</div><div class="setting-row"><div><strong>Your API key</strong><small>${apiKey?'Present in this session only.':'No key in this session.'} Never saved with your preferences.</small></div>${ic('shield-check')}</div><div class="setting-row"><div><strong>No app telemetry</strong><small>No analytics, accounts, ads, or background AI requests. Your model provider has its own privacy policy. Browser speech services may operate online.</small></div>${ic('leaf')}</div><div class="button-row">${button('Export conversation','export-chat',false,'file-down')}${button('Export memories','export-memories',false,'book-heart')}</div><div class="divider"></div><h3>Your space, a fresh start.</h3><p class="sub-description">Delete your local chat, notes, and preferences. This cannot remove copies already sent to an AI provider or files you exported.</p><button class="button danger" data-action="reset-all">${ic('trash-2')}Erase local app data</button>`;
+}
+function themeFields(){
+  return `<h3>Themes & Accessibility</h3><p class="sub-description">Light, Dark, System, High Contrast, Reduced Motion, Child-friendly, Teen, Adult Owner</p><div class="theme-grid">${[['light','Light','sun','Bright and cozy'],['dark','Dark','moon','Soft night'],['high-contrast','High Contrast','eye','High visibility'],['child','Child-friendly','smile','Playful pastels'],['teen','Teen','zap','Calm focus'],['adult','Adult Owner','crown','Private owner theme']].map(([key,name,icon,desc])=>`<button class="theme-card ${state.prefs.theme===key?'selected':''}" data-theme-select="${key}">${ic(icon)}<strong>${name}</strong><small>${desc}</small></button>`).join('')}</div><div class="divider"></div>${toggle('reduced','Reduced Motion','Disable animations for accessibility')}<div class="info-box">${ic('info')}<div>Child theme uses larger text and softer colors. High Contrast improves visibility. Reduced Motion disables breathing and particle effects.</div></div>`;
+}
+function pluginFields(){
+  const plugins=state.plugins||[];
+  return `<h3>Plugin Manager</h3><p class="sub-description">Local plugins only, with permissions. Plugins cannot read API keys, camera, or mic without permission.</p><div class="info-box">${ic('puzzle')}<div><strong>Safe plugin interface</strong><br>Plugins run locally, need explicit permission for sensitive access. No auto-install.</div></div><div class="plugin-list">${plugins.length?plugins.map(p=>`<div class="plugin-card"><strong>${esc(p.name)}</strong><small>${esc(p.description||'No description')}</small><div class="plugin-perms">${(p.permissions||[]).map(perm=>`<span class="perm-chip">${esc(perm)}</span>`).join('')}</div></div>`).join(''):`<div class="memory-empty">${ic('puzzle')}<h3>No plugins installed</h3><p>Plugins are local only and must be added manually.</p></div>`}</div><div class="divider"></div><div class="form-field"><label>Install local plugin (JSON)</label><textarea id="plugin-json" rows="3" placeholder='{"name":"My Plugin","description":"...","permissions":[]}'></textarea></div><button class="button" id="install-plugin">${ic('plus')}Install plugin</button><div class="info-box rose" style="margin-top:12px">${ic('shield-alert')}<div>Plugins cannot read API keys, camera, or microphone without explicit permission. Review plugin source before installing.</div></div>`;
+}
+function ownerFields(){
+  const isOwner=isOwnerBuild||state.owner?.unlocked;
+  if(!isOwnerBuild){
+    return `<h3>Owner Admin — Disabled</h3><p class="sub-description">Owner Panel is disabled in public build. No Owner PIN active. No private hash inside.</p><div class="info-box rose">${ic('lock')}<div><strong>Public Edition</strong><br>This is the public build. Owner Edition is separate and requires private build with hash from MIYU_OWNER_PIN secret. You cannot activate Owner Edition from public build.</div></div><div class="divider"></div><h3>What Owner Edition contains</h3><ul class="owner-list"><li>Owner Lab Mode</li><li>Experimental Toy Library</li><li>Diagnostics</li><li>Voice Controls / Full Duplex</li><li>Adult Profile Controls</li><li>Kind-language Filter Control</li><li>Local Debug Status</li><li>Export non-sensitive settings</li><li>Lock Panel</li><li>Build ID / Version</li></ul><p class="sound-footer">Safety limits never disabled: no sexual content for minors, no self-harm encouragement, no dangerous instructions, no illegal guidance, no surveillance, no claiming Miyu is real human.</p>`;
+  }
+  if(!ownerUnlocked&&!state.owner?.unlocked){
+    return `<h3>Owner Admin — Locked</h3><p class="sub-description">Enter Owner PIN to unlock. Owner PIN hash only, never plaintext in binary.</p><div class="form-field"><label for="owner-pin">Owner PIN</label><input id="owner-pin" type="password" autocomplete="off" placeholder="Enter PIN from MIYU_OWNER_PIN secret"><small>PIN is verified via PBKDF2-SHA256 with random salt. Only hash stored. Not logged.</small></div><button class="button primary" id="owner-unlock">${ic('lock')}Unlock Owner Panel</button><div id="owner-result" class="test-result"></div><div class="divider"></div><div class="info-box">${ic('shield-check')}<div><strong>Build ID:</strong> ${esc(window.__MIYU_BUILD_ID__||'owner-'+appVersion)}<br><strong>Version:</strong> ${esc(appVersion)}<br><strong>Is Owner Build:</strong> ${isOwnerBuild?'Yes':'No'}</div></div>`;
+  }
+  return `<h3>Owner Admin — Unlocked ✨</h3><p class="sub-description">Owner Edition private build. Build ID: ${esc(window.__MIYU_BUILD_ID__||'owner-'+appVersion)}</p><div class="owner-grid"><div class="owner-card"><h4>${ic('flask-conical')} Owner Lab Mode</h4><label class="toggle"><input type="checkbox" id="owner-lab" ${state.owner?.labMode?'checked':''}><span class="toggle-track"></span></label></div><div class="owner-card"><h4>${ic('puzzle')} Experimental Toy Library</h4><small>Additional toys for testing</small><div class="toy-chips"><button data-toy="puzzle">🧩 Puzzle</button><button data-toy="balloon">🎈 Balloon</button><button data-toy="musical">🎵 Musical</button></div></div><div class="owner-card"><h4>${ic('mic-2')} Voice Controls</h4>${toggle('duplex','Full Duplex','Listen while speaking')}<small>Full duplex keeps mic open while Miyu speaks; text never auto-sent</small></div><div class="owner-card"><h4>${ic('shield-alert')} Filter Control</h4><label class="toggle"><input type="checkbox" id="owner-filter" ${state.owner?.filterControl?'checked':''}><span class="toggle-track"></span></label><small>Kind-language filter (always on for minors)</small></div><div class="owner-card"><h4>${ic('bug')} Diagnostics</h4><small>Local debug status, no secrets</small><button class="button" data-action="export-debug">${ic('file-down')}Export debug (non-sensitive)</button></div><div class="owner-card"><h4>${ic('lock')} Lock Panel</h4><button class="button danger" id="owner-lock">${ic('lock')}Lock Owner Panel</button></div></div><div class="divider"></div><div class="info-box">${ic('info')}<div><strong>Adult Profile Controls</strong><br>Owner can tune 18+ vocabulary and session length, but safety limits (no sexual content for minors, no self-harm, no dangerous instructions) never disabled.</div></div><div class="button-row"><button class="button" data-action="export-settings">${ic('save')}Export non-sensitive settings</button><button class="button" data-action="check-updates">${ic('download')}Check updates</button></div>`;
 }
 async function checkForUpdates(){
   if(!native||typeof window.miyuCheckForUpdates!=='function'){toast('Automatic updates are available in a signed desktop release; this browser build stays safely manual.','download',6500);return;}
   try{const raw=await window.miyuCheckForUpdates();const info=typeof raw==='string'?JSON.parse(raw):raw;if(info?.URL||info?.url)toast(`A signed Miyu update is available: ${info.Version||info.version}. Download it only after checking the release notes.`,'download',7000);else toast(info?.Notes||'Miyu is up to date.','circle-check',5000);}catch(e){toast(e.message||'Update check could not finish.','info',6000);}
 }
 function aboutFields(){
-  return `<h3>Miyu, at a glance.</h3><p class="sub-description">A little company. A little magic.</p><div class="info-box rose">${ic('cat')}<div><strong>Miyu Hoshino</strong><br>Fictional digital character<br>Age-aware, safe, warm-hearted, and curious.</div></div><p class="sound-footer">This is a polished interactive prototype, not a commercial AAA game. Miyu is an original adaptation of your supplied character reference, with AI-generated 2D art, a lightweight deformable mesh, blinking, speech mouth movement, and locally rendered effects. She is not a 3D or Live2D model.<br><br>Studio voice reactions are prerecorded synthetic speech. Open-ended conversations require your own model or API. No model weights or paid AI service are bundled.<br><br>Version 1.1 · ${native?'Windows desktop edition':'Browser / portable edition'}<br>Camera preview never enables AI vision.</p><div class="divider"></div><div class="button-row">${button('Her little introduction','about',false,'heart')}${button('Keyboard shortcuts','shortcuts',false,'keyboard')}${button('Check for updates','check-updates',false,'download')}</div>`;
+  return `<h3>Miyu, at a glance.</h3><p class="sub-description">A little company. A little magic.</p><div class="info-box rose">${ic('cat')}<div><strong>Miyu Hoshino</strong><br>Fictional digital character<br>Age-aware, safe, warm-hearted, and curious.<br>Version ${esc(appVersion)} ${isOwnerBuild?'(Owner Edition)':'(Public)'}<br>Build: ${esc(window.__MIYU_BUILD_ID__||'public-'+appVersion)}</div></div><p class="sound-footer">Miyu is an original character built for this app. Her 3D model is generated procedurally (Blender script in <code>tools/blender</code>), rigged and animated in real time on your device with three.js: skeletal animation clips, facial shape keys, hair and ear physics, eye and head tracking, and toon shading with outlines. The classic 2D artwork is still available in “Make it yours”.<br><br>Studio voice reactions are prerecorded synthetic speech. Open-ended conversations require your own model or API. No model weights or paid AI service are bundled.<br><br>Camera preview never enables AI vision.<br><br><strong>Native Desktop is primary product. Portable HTML is fallback.</strong></p><div class="divider"></div><div class="button-row">${button('Her little introduction','about',false,'heart')}${button('Keyboard shortcuts','shortcuts',false,'keyboard')}${button('Check for updates','check-updates',false,'download')}</div><div class="divider"></div><div class="info-box">${ic('shield-check')}<div><strong>Privacy:</strong> Local-first, no analytics, no ads, DPAPI/AES-GCM encrypted state, session-only API keys, 127.0.0.1 loopback bridge.</div></div>`;
 }
 function openSettings(tab='connection'){
   currentTab=tab;
-  const content=tab==='connection'?connectionFields():tab==='voice'?voiceFields():tab==='privacy'?privacyFields():aboutFields();
+  const content=tab==='connection'?connectionFields():tab==='voice'?voiceFields():tab==='privacy'?privacyFields():tab==='themes'?themeFields():tab==='plugins'?pluginFields():tab==='owner'?ownerFields():aboutFields();
   openModal('The way you like things.','A little control over your little world.',`<div class="settings-layout">${settingsSidebar(tab)}<div class="settings-content" role="tabpanel">${content}</div></div>`,{name:'settings',footer:`<small>${tab==='connection'?'API credentials stay in memory for this session only.':'Preferences save automatically on this device.'}</small>${button(tab==='connection'?'Save connection':'All set',tab==='connection'?'save-connection':'close-modal',true,'check')}`});
   if(tab==='connection'){
     $('#ai-provider').onchange=e=>{
@@ -398,6 +472,49 @@ function openSettings(tab='connection'){
     $('#test-connection').onclick=()=>testConnection();
   }
   if(tab==='voice')$('#device-voice').onchange=e=>setPref('voice',e.target.value);
+  if(tab==='owner'){
+    const unlockBtn=$('#owner-unlock');if(unlockBtn){unlockBtn.onclick=async()=>{
+      const pin=$('#owner-pin')?.value||'';if(!pin){toast('Enter PIN','info');return;}
+      try{
+        if(native&&window.miyuOwnerVerify){
+          const res=await window.miyuOwnerVerify(pin);
+          ownerUnlocked=true;state.owner.unlocked=true;persist();
+          toast('Owner Panel unlocked ✨','crown');
+          openSettings('owner');
+        }else{
+          // Browser fallback: check via /api/owner/verify if available, else simulate failure for public
+          if(!isOwnerBuild){$('#owner-result').textContent='Owner Panel disabled in public build';$('#owner-result').className='test-result error';return;}
+          // For demo in browser without backend, we cannot verify hash securely, so show message
+          $('#owner-result').textContent='Owner verification requires native desktop Owner build';
+          $('#owner-result').className='test-result error';
+        }
+      }catch(e){
+        $('#owner-result').textContent=e.message||'Invalid PIN';
+        $('#owner-result').className='test-result error';
+      }
+    };}
+    const lockBtn=$('#owner-lock');if(lockBtn){lockBtn.onclick=()=>{ownerUnlocked=false;state.owner.unlocked=false;state.owner.labMode=false;persist();toast('Owner Panel locked','lock');openSettings('owner');};}
+    const labToggle=$('#owner-lab');if(labToggle){labToggle.onchange=e=>{state.owner.labMode=e.target.checked;persist();toast(state.owner.labMode?'Owner Lab enabled':'Owner Lab disabled','flask-conical');};}
+    const filterToggle=$('#owner-filter');if(filterToggle){filterToggle.onchange=e=>{state.owner.filterControl=e.target.checked;persist();};}
+  }
+  if(tab==='plugins'){
+    const installBtn=$('#install-plugin');if(installBtn){installBtn.onclick=()=>{
+      try{
+        const json=$('#plugin-json').value.trim();if(!json){toast('Enter plugin JSON','info');return;}
+        const plugin=JSON.parse(json);
+        if(!plugin.name)throw new Error('Plugin needs name');
+        // Security: block plugins that try to read API keys
+        const forbidden=['apiKey','key','token','camera','microphone'];
+        if(plugin.permissions&&plugin.permissions.some(p=>forbidden.includes(p.toLowerCase()))){
+          toast('Plugin permission denied: cannot request API keys or camera/mic without explicit user consent','shield-alert',6000);
+          return;
+        }
+        state.plugins=state.plugins||[];state.plugins.push({id:id(),name:plugin.name,description:plugin.description||'',permissions:plugin.permissions||[],at:Date.now()});persist();
+        toast('Plugin installed locally','puzzle');
+        openSettings('plugins');
+      }catch(e){toast('Invalid plugin JSON: '+e.message,'info');}
+    };}
+  }
 }
 function readConnectionForm(){
   const provider=$('#ai-provider').value;
@@ -420,7 +537,7 @@ async function testConnection(){
   finally{clearTimeout(timer);if(btn.isConnected)btn.disabled=false;}
 }
 function openAbout(){
-  openModal('Meet Miyu Hoshino.','A familiar face for the everyday.',`<div class="about-layout"><div class="about-portrait"><img src="/assets/miyu.webp" alt="Miyu in her pink-and-black signature outfit"></div><div class="about-copy"><h3>“Good company.<br>No special occasion.”</h3><p>A sunny window. A favorite cardigan. Someone to share the little moments with. That’s Miyu’s kind of day.</p><p>She’s a fictional digital companion inspired by your character design: long chocolate-brown hair, pink ribbons, soft cat ears, and a warm, quietly playful personality. Her conversation level follows the safe age profile you choose.</p><div class="tag-list"><span>Warm-hearted</span><span>A little curious</span><span>Team quiet mornings</span></div><p>She’s an AI character, not a real person. Her studio reactions are prerecorded; real-time conversations come from the model you choose.</p></div></div>`,{name:'about',footer:`<small>Version 1.1 · made for your little world</small>${button('Say hello, Miyu','say-hello',true,'hand')}`});
+  openModal('Meet Miyu Hoshino.','A familiar face for the everyday.',`<div class="about-layout"><div class="about-portrait"><img src="/assets/miyu.webp" alt="Miyu in her pink-and-black signature outfit"></div><div class="about-copy"><h3>“Good company.<br>No special occasion.”</h3><p>A sunny window. A favorite cardigan. Someone to share the little moments with. That’s Miyu’s kind of day.</p><p>She’s a fictional digital companion inspired by your character design: long chocolate-brown hair, pink ribbons, soft cat ears, and a warm, quietly playful personality. Her conversation level follows the safe age profile you choose.</p><div class="tag-list"><span>Warm-hearted</span><span>A little curious</span><span>Team quiet mornings</span></div><p>She’s an AI character, not a real person. Her studio reactions are prerecorded; real-time conversations come from the model you choose.</p><p><strong>Version ${esc(appVersion)} ${isOwnerBuild?'(Owner Private)':'(Public)'} — Native Desktop is primary, Portable is fallback</strong></p></div></div>`,{name:'about',footer:`<small>Version ${esc(appVersion)} · made for your little world</small>${button('Say hello, Miyu','say-hello',true,'hand')}`});
 }
 function openShortcuts(){
   openModal('A few little shortcuts.','Less clicking, more company.',`<div class="shortcut-list">${[['Send a message','Enter'],['A new line in your message','Shift + Enter'],['Mute or unmute all audio','M'],['Camera preview on / off','C'],['Open the focus room','F'],['Open these shortcuts','?'],['Close dialog / leave immersive or mini view','Esc']].map(([label,key])=>`<div><span>${label}</span><kbd>${key}</kbd></div>`).join('')}</div><p class="sound-footer" style="margin-top:20px">Single-key shortcuts are disabled while you’re typing in a field.</p>`,{name:'shortcuts',size:'small',footer:`<small>Camera still asks before turning on.</small>${button('Got it','close-modal',true)}`});
@@ -490,14 +607,16 @@ function resetAll(){
   },'Erase local data',true);
 }
 const actions={
-  'close-modal':closeModal,'about':openAbout,'connect':()=>openSettings('connection'),'settings':()=>openSettings('connection'),'download':openDownload,'personalize':openPersonalize,'scenes':openScenes,'sound':openSound,'focus':openFocus,'play':openPlayLab,'profile':openProfile,'support':openSupport,'memories':()=>openMemories(),'shortcuts':openShortcuts,
+  'close-modal':closeModal,'about':openAbout,'connect':()=>openSettings('connection'),'settings':()=>openSettings('connection'),'download':openDownload,'personalize':openPersonalize,'scenes':openScenes,'sound':openSound,'focus':openFocus,'play':openPlayLab,'profile':openProfile,'support':openSupport,'memories':()=>openMemories(),'shortcuts':openShortcuts,'themes':()=>openSettings('themes'),'plugins':()=>openSettings('plugins'),'owner':()=>openSettings('owner'),
   'copy-support':async()=>{try{await navigator.clipboard.writeText(SUPPORT_NUMBER);toast('Vodafone Cash number copied.','copy');}catch{toast(`Copy failed. The number is ${SUPPORT_NUMBER}.`,'info',6000);}},'check-updates':checkForUpdates,
   'audio':()=>{setPref('muted',!state.prefs.muted);toast(state.prefs.muted?'A quiet moment. All sound is muted.':'Sound is on. Say hello to hear Miyu.','volume-2');},
   'camera':toggleCamera,'enable-camera':startCamera,'mic':toggleMic,'enable-mic':beginMic,'pin':togglePin,'compact':toggleCompact,'expand':toggleImmersive,'snapshot':takeSnapshot,
   'say-hello':()=>{closeModal();reaction('hello');},'preview-voice':()=>{if(state.prefs.muted){setPref('muted',false);if(currentModal==='settings')openSettings('voice');}audio.play('hello');},'stop-voice':()=>audio.stopVoice(),
   'export-chat':exportChat,'clear-chat':()=>confirmDialog('A fresh little conversation?','This clears the conversation on this device. Your saved memories will stay.',()=>{chatController?.abort();state.messages=[welcome()];busy=false;renderMessages();persist();},'Clear conversation',true),
   'export-memories':()=>{exportFile('Miyu-little-memories.json',JSON.stringify({exportedAt:new Date().toISOString(),memories:state.memories},null,2),'application/json');toast('Your little memories are ready to save.','file-down');},
-  'save-connection':saveConnection,'focus-toggle':toggleFocus,'focus-reset':resetFocus,'reset-all':resetAll
+  'save-connection':saveConnection,'focus-toggle':toggleFocus,'focus-reset':resetFocus,'reset-all':resetAll,
+  'export-settings':()=>{const safe={prefs:state.prefs,profile:state.profile,game:{toy:state.game.toy,respect:state.game.respect,mood:state.game.mood},focus:state.focus,version:state.version};exportFile('Miyu-settings.json',JSON.stringify(safe,null,2),'application/json');toast('Non-sensitive settings exported','save');},
+  'export-debug':()=>{const debug={version:appVersion,build:isOwnerBuild?'owner':'public',native,platform:navigator.platform,memories:state.memories.length,messages:state.messages.length,profile:state.profile,game:state.game,focus:state.focus};exportFile('Miyu-debug.json',JSON.stringify(debug,null,2),'application/json');}
 };
 function bindEvents(){
   document.addEventListener('click',async e=>{
@@ -512,7 +631,7 @@ function bindEvents(){
     const keep=target.closest('[data-keep]');if(keep){const m=state.messages.find(m=>m.id===keep.dataset.keep);if(m)openMemories('Quote from Miyu: '+m.content.slice(0,470));return;}
     const scene=target.closest('[data-scene-select]');if(scene){setPref('scene',scene.dataset.sceneSelect);showBubble(sceneNotes[state.prefs.scene]);openScenes();return;}
     const palette=target.closest('[data-palette]');if(palette){setPref('palette',palette.dataset.palette);$$('.palette-button').forEach(b=>b.classList.toggle('selected',b===palette));updateLookPreview();return;}
-    const theme=target.closest('[data-theme-select]');if(theme){setPref('theme',theme.dataset.themeSelect);openPersonalize();return;}
+    const theme=target.closest('[data-theme-select]');if(theme){setPref('theme',theme.dataset.themeSelect);if(currentModal==='personalize')openPersonalize();else if(currentModal==='settings')openSettings('themes');else applyPrefs();return;}
     const ambient=target.closest('[data-ambient]');if(ambient){try{await audio.ambient(ambient.dataset.ambient);state.prefs.ambient=ambient.dataset.ambient;applyPrefs();persist();openSound();}catch{toast('Ambient sound could not start on this device.','volume-x');}return;}
     const duration=target.closest('[data-duration]');if(duration&&!state.focus.running){state.focus.minutes=Number(duration.dataset.duration);state.focus.remaining=state.focus.minutes*60;persist();openFocus();return;}
     const del=target.closest('[data-delete-memory]');if(del){const removeId=del.dataset.deleteMemory;confirmDialog('Let this little memory go?','Delete this note from Miyu’s local notebook?',()=>{state.memories=state.memories.filter(m=>m.id!==removeId);persist();applyPrefs();openMemories();},'Delete memory',true);return;}
@@ -521,14 +640,15 @@ function bindEvents(){
     if(!target.closest('#chat-menu')&&!target.closest('#chat-menu-button')){$('#chat-menu').hidden=true;$('#chat-menu-button').setAttribute('aria-expanded','false');}
   });
   document.addEventListener('input',e=>{
-    if(e.target.matches('[data-pref]')){const input=e.target,key=input.dataset.pref,value=input.type==='checkbox'?input.checked:input.type==='range'?Number(input.value):input.value;setPref(key,value);if(input.type==='range'){const out=input.parentElement.querySelector('output');if(out)out.textContent=value+'%';}}
+    if(e.target.matches('[data-pref]')){const input=e.target,key=input.dataset.pref,value=input.type==='checkbox'?input.checked:input.type==='range'?Number(input.value):input.value;setPref(key,value);if(input.type==='range'){const out=input.parentElement.querySelector('output');if(out)out.textContent=value+'%';}if(key==='avatar3d'||key==='avatarModel'){mountAvatar();updateLookPreview();}}
   });
   $('#chat-form').onsubmit=e=>{e.preventDefault();sendMessage();};
   $('#toy-form').onsubmit=e=>{e.preventDefault();const text=$('#toy-input').value.trim();if(text)generateToyFromInput(text);};
   $('#chat-input').onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();if(!busy)sendMessage();}};
   $('#chat-menu-button').onclick=()=>{const menu=$('#chat-menu');menu.hidden=!menu.hidden;$('#chat-menu-button').setAttribute('aria-expanded',String(!menu.hidden));};
   $('#camera-close').onclick=()=>{stopCamera();toast('Camera off.','camera-off');};
-  $('#avatar-canvas').onclick=()=>reaction('pat');$('#avatar-canvas').onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();reaction('pat');}};
+  bindCanvas();
+  $('#chat-input').addEventListener('input',()=>{clearTimeout(typingTimeout);avatar?.setTyping?.(true);typingTimeout=setTimeout(()=>avatar?.setTyping?.(false),2600);});
   $('.brand').onclick=e=>{e.preventDefault();closeModal();window.scrollTo({top:0,behavior:'smooth'});};
   document.addEventListener('keydown',e=>{
     if(e.key==='Escape'){if(currentModal)closeModal();else if(immersive)toggleImmersive();else if(compact)toggleCompact();else{$('#chat-menu').hidden=true;}return;}
@@ -542,14 +662,13 @@ function bindEvents(){
 async function boot(){
   await loadState();icons();
   audio=new MiyuAudio(state.prefs,on=>avatar?.setSpeaking(on),(msg)=>toast(msg,'audio-lines',5000));
-  avatar=new MiyuAvatar($('#avatar-canvas'),{motion:state.prefs.motion/100,zoom:state.prefs.zoom/100,animate:state.prefs.animate,tracking:state.prefs.tracking,reduced:state.prefs.reduced,palette:state.prefs.palette});
-  avatar.ready.catch(e=>{console.error('Avatar loading:',e);toast('The character artwork could not load. Try reopening the app.','info',6500);});
+  mountAvatar();
   applyPrefs();makeParticles();updateConnectionUI();renderMessages();updateMediaUI();updateFocusTile();bindEvents();
   $('#day-date').textContent=new Intl.DateTimeFormat(undefined,{month:'long',day:'numeric',weekday:'short'}).format(new Date()).toUpperCase();
-  if(native){$('#download-button').innerHTML=ic('monitor')+'<span>Desktop edition</span>';icons();}
+  if(native){$('#download-button').innerHTML=ic('monitor')+'<span>Desktop edition v'+esc(appVersion)+(isOwnerBuild?' · Owner':'')+'</span>';icons();}
   bubbleTimeout=setTimeout(()=>$('#speech-bubble').classList.add('quiet'),9000);
   setInterval(focusTick,500);
-  // A small debug-free public status object used by automated smoke tests.
-  window.miyuStatus=()=>({mode:state.connection.provider,cameraOn,micOn,muted:state.prefs.muted,scene:state.prefs.scene,messages:state.messages.length,memories:state.memories.length,focusRunning:state.focus.running,avatarReady:!!avatar.loaded,native,age:state.profile.age,language:state.profile.language,toy:state.game.toy?.key||null,respect:state.game.respect});
+  window.miyuAvatar=()=>avatar;
+  window.miyuStatus=()=>({mode:state.connection.provider,cameraOn,micOn,muted:state.prefs.muted,scene:state.prefs.scene,messages:state.messages.length,memories:state.memories.length,focusRunning:state.focus.running,avatarReady:!!avatar.loaded,avatarMode:avatar.mode||'2d',native,age:state.profile.age,language:state.profile.language,toy:state.game.toy?.key||null,respect:state.game.respect,isOwnerBuild,ownerUnlocked,version:appVersion});
 }
 boot().catch(e=>{console.error(e);toast('Miyu could not finish starting. Try reopening the app.','info',8000);});

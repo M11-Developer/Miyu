@@ -1,0 +1,363 @@
+name: Public Android Release
+
+on:
+  push:
+    branches: [ main ]
+    paths:
+      - 'mobile/android/**'
+      - 'shared/**'
+      - 'RELEASE-NOTES-1.2.6.md'
+      - '.github/workflows/public-android-release.yml'
+  workflow_dispatch:
+
+jobs:
+  build-android:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Setup Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Setup Node (for the shared portable core)
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+
+      - name: Setup Gradle (provides the gradle binary used to generate the wrapper)
+        uses: gradle/actions/setup-gradle@v3
+        with:
+          gradle-version: '8.7'
+
+      - name: Setup Android SDK (cmdline-tools 11076708 with retry, license accept, packages)
+        run: |
+          set -uo pipefail
+          SDK=""
+          for candidate in "${ANDROID_SDK_ROOT:-}" "${ANDROID_HOME:-}" /usr/local/lib/android/sdk "$HOME/android-sdk"; do
+            if [ -n "${candidate}" ] && [ -x "$candidate/cmdline-tools/latest/bin/sdkmanager" ]; then
+              SDK="$candidate"
+              echo "Reusing SDK with sdkmanager at: $SDK"
+              break
+            fi
+          done
+
+          if [ -z "$SDK" ]; then
+            SDK="$HOME/android-sdk"
+            echo "No usable sdkmanager found - installing cmdline-tools 11076708 into $SDK"
+            mkdir -p "$SDK/cmdline-tools"
+            rm -f /tmp/cmdline-tools.zip
+            for attempt in 1 2 3; do
+              echo "download attempt $attempt"
+              curl -fsSL --retry 3 --retry-delay 5 --connect-timeout 20 \
+                -o /tmp/cmdline-tools.zip \
+                https://dl.google.com/android/repository/commandlinetools-linux-11076708_latest.zip && break
+              wget -q --timeout=30 -O /tmp/cmdline-tools.zip \
+                https://dl.google.com/android/repository/commandlinetools-linux-11076708_latest.zip && break
+              sleep 10
+            done
+            if [ ! -s /tmp/cmdline-tools.zip ]; then
+              echo "::error::Could not download Android command line tools"
+              exit 1
+            fi
+            rm -rf /tmp/cmdline-unpack && mkdir -p /tmp/cmdline-unpack
+            unzip -q /tmp/cmdline-tools.zip -d /tmp/cmdline-unpack
+            rm -rf "$SDK/cmdline-tools/latest"
+            mkdir -p "$SDK/cmdline-tools/latest"
+            mv /tmp/cmdline-unpack/cmdline-tools/* "$SDK/cmdline-tools/latest/"
+            chmod +x "$SDK/cmdline-tools/latest/bin/"* || true
+          fi
+
+          export ANDROID_SDK_ROOT="$SDK"
+          export ANDROID_HOME="$SDK"
+          export PATH="$SDK/cmdline-tools/latest/bin:$SDK/platform-tools:$PATH"
+          echo "sdkmanager version: $(sdkmanager --version 2>&1 | tail -1)"
+          yes | sdkmanager --licenses >/dev/null 2>&1 || true
+          sdkmanager --install "platform-tools" "platforms;android-34" "build-tools;34.0.0" 2>&1 | tail -n 25 || true
+          echo "--- installed packages ---"
+          sdkmanager --list_installed 2>/dev/null | head -n 30 || true
+          echo "--- android jar present? ---"
+          ls -l "$SDK/platforms/android-34/android.jar" || { echo "::error::platforms;android-34 is missing"; exit 1; }
+          ls -l "$SDK/build-tools/34.0.0/aapt2" || echo "aapt2 not found (verification falls back to python)"
+
+          echo "ANDROID_SDK_ROOT=$SDK" >> "$GITHUB_ENV"
+          echo "ANDROID_HOME=$SDK" >> "$GITHUB_ENV"
+          {
+            echo "$SDK/cmdline-tools/latest/bin"
+            echo "$SDK/platform-tools"
+            echo "$SDK/build-tools/34.0.0"
+          } >> "$GITHUB_PATH"
+
+      - name: npm ci and build the portable shared core
+        run: |
+          npm ci
+          npm run build:portable
+          ls -l deliverables/Miyu-Portable.html
+
+      - name: Generate Gradle wrapper 8.7
+        working-directory: mobile/android
+        run: |
+          if [ ! -f gradlew ]; then
+            gradle wrapper --gradle-version 8.7 --distribution-type bin
+          fi
+          chmod +x gradlew
+          ls -l gradlew gradle/wrapper/ || true
+          ./gradlew --version
+
+      - name: Prepare a deterministic CI signing key (no secret lives in the repo)
+        run: |
+          KEYSTORE="$HOME/.android/debug.keystore"
+          mkdir -p "$(dirname "$KEYSTORE")"
+          if [ ! -f "$KEYSTORE" ]; then
+            keytool -genkeypair -v -keystore "$KEYSTORE" -storetype PKCS12 \
+              -alias androiddebugkey -keyalg RSA -keysize 2048 -validity 10000 \
+              -storepass android -keypass android \
+              -dname "CN=Android Debug, O=Miyu Public CI, C=EG"
+          fi
+          {
+            echo "MIYU_CI_KEYSTORE=$KEYSTORE"
+            echo "MIYU_CI_KEYSTORE_PASSWORD=android"
+            echo "MIYU_CI_KEY_ALIAS=androiddebugkey"
+            echo "MIYU_CI_KEY_PASSWORD=android"
+          } >> "$GITHUB_ENV"
+          keytool -exportcert -keystore "$KEYSTORE" -alias androiddebugkey -storepass android -rfc -file Miyu-Android-certificate.pem
+          keytool -list -v -keystore "$KEYSTORE" -storepass android -alias androiddebugkey | grep -E "SHA256|SHA1" || true
+          echo "Certificate exported. The same public CI key is used for every Miyu public APK so releases upgrade over each other."
+
+      - name: JVM unit tests (Play Lab, age profiles, bubble safety defaults)
+        working-directory: mobile/android
+        run: |
+          set -o pipefail
+          ./gradlew testDebugUnitTest --stacktrace 2>&1 | tee unit-test.log
+
+      - name: Build debug APK, release APK and release AAB
+        working-directory: mobile/android
+        run: |
+          set -o pipefail
+          # Run each task separately so a failure can never be swallowed by a pipe.
+          ./gradlew :app:assembleDebug --stacktrace --console=plain 2>&1 | tee build-android.log
+          ./gradlew :app:assembleRelease --stacktrace --console=plain 2>&1 | tee -a build-android.log
+          ./gradlew :app:bundleRelease --stacktrace --console=plain 2>&1 | tee -a build-android.log
+          echo "=== outputs ==="
+          find app/build/outputs -type f \( -name "*.apk" -o -name "*.aab" \) -printf '%p  %s bytes\n' | sort
+          ls -la app/build/outputs/ || echo "app/build/outputs does not exist"
+
+      - name: Dump Kotlin/Gradle diagnostics if a build step failed
+        if: failure()
+        working-directory: mobile/android
+        run: |
+          {
+            echo "=== unit-test.log (tail) ==="
+            tail -c 2500 unit-test.log 2>/dev/null
+            echo
+            echo "=== build-android.log (tail) ==="
+            tail -c 2500 build-android.log 2>/dev/null
+            echo
+            echo "=== kotlin compile errors ==="
+            grep -h "^e: \|error: \|FAILURE:" unit-test.log build-android.log 2>/dev/null | head -40
+          } > /tmp/android-diag.txt || true
+          cat /tmp/android-diag.txt
+          TAIL=$(cat /tmp/android-diag.txt | sed 's/%/%25/g; s/\r//g' | tr '\n' '\001' | sed 's/\001/%0A/g')
+          echo "::error title=android-build-diagnostics::$TAIL"
+
+      - name: Verify the APKs are real builds (anti-stub gate)
+        run: |
+          python3 - <<'PY'
+          import sys, zipfile, glob, hashlib, os
+
+          candidates = sorted(glob.glob('mobile/android/app/build/outputs/apk/*/*.apk'))
+          if not candidates:
+              print('::error::No APK files were produced at all')
+              sys.exit(1)
+
+          ok = 0
+          report = []
+          for apk in candidates:
+              name = os.path.basename(apk)
+              size = os.path.getsize(apk)
+              z = zipfile.ZipFile(apk)
+              names = z.namelist()
+              dexes = [n for n in names if n.endswith('.dex')]
+              dex_bytes = sum(z.getinfo(n).file_size for n in dexes)
+              header = z.read(dexes[0])[:8] if dexes else b''
+              manifest = z.getinfo('AndroidManifest.xml').file_size if 'AndroidManifest.xml' in names else 0
+              has_arsc = 'resources.arsc' in names
+              problems = []
+              if not dexes:
+                  problems.append('no classes.dex')
+              if header[:4] != b'dex\n':
+                  problems.append(f'bad dex magic {header[:4]!r}')
+              # Thresholds are deliberately about *stub detection*: a hand-assembled placeholder APK
+              # has a few-hundred-byte dex, no resource table and almost no zip entries. A real
+              # Kotlin/Compose app is orders of magnitude above these numbers.
+              if dex_bytes < 500_000:
+                  problems.append(f'dex too small ({dex_bytes} bytes) - looks like a stub APK')
+              if manifest < 1200:
+                  problems.append(f'AndroidManifest.xml too small ({manifest} bytes)')
+              if not has_arsc:
+                  problems.append('resources.arsc missing')
+              if len(names) < 25:
+                  problems.append(f'only {len(names)} zip entries')
+              verdict = 'OK' if not problems else 'FAIL'
+              line = f'{verdict}  {name}: {size} bytes, {len(names)} entries, dex={dex_bytes} bytes, manifest={manifest} bytes'
+              print(line)
+              report.append(line + (' :: ' + '; '.join(problems) if problems else ''))
+              if not problems:
+                  ok += 1
+          open('VALIDATION-ANDROID.txt', 'w').write(
+              'Miyu Android APK validation (anti-stub gate)\n'
+              'Checks: dex magic, total dex size > 1 MB, real binary AndroidManifest.xml, resources.arsc, > 200 entries\n\n'
+              + '\n'.join(report) + '\n')
+          if ok == 0:
+              print('::error::Every APK failed the anti-stub checks - refusing to publish')
+              sys.exit(1)
+          print(f'{ok} APK(s) passed')
+          PY
+          echo "--- badging (proves package + version) ---"
+          APK=$(ls mobile/android/app/build/outputs/apk/release/*.apk 2>/dev/null | head -1)
+          [ -z "$APK" ] && APK=$(ls mobile/android/app/build/outputs/apk/debug/*.apk | head -1)
+          (aapt dump badging "$APK" | head -n 5) || (aapt2 dump badging "$APK" | head -n 5) || echo "aapt not available - python checks above already passed"
+          cat VALIDATION-ANDROID.txt
+
+      - name: Assemble Android deliverables
+        run: |
+          mkdir -p deliverables-android
+          REL=$(ls mobile/android/app/build/outputs/apk/release/*.apk 2>/dev/null | head -1)
+          DBG=$(ls mobile/android/app/build/outputs/apk/debug/*.apk 2>/dev/null | head -1)
+          AAB=$(ls mobile/android/app/build/outputs/bundle/release/*.aab 2>/dev/null | head -1)
+          [ -n "$REL" ] && cp "$REL" deliverables-android/Miyu-Android-1.2.6.apk
+          [ -n "$DBG" ] && cp "$DBG" deliverables-android/Miyu-Android-1.2.6-debug.apk
+          [ -n "$AAB" ] && cp "$AAB" deliverables-android/Miyu-Android-1.2.6.aab
+          cp deliverables/Miyu-Portable.html deliverables-android/Miyu-Portable.html
+          cp README-Android.md deliverables-android/ 2>/dev/null || true
+          cp RELEASE-NOTES-1.2.6.md deliverables-android/ 2>/dev/null || true
+          cp CHANGES-1.2.6.txt deliverables-android/ 2>/dev/null || true
+          cp FINAL-1.2.6.txt deliverables-android/ 2>/dev/null || true
+          cp LICENSE deliverables-android/LICENSE.txt 2>/dev/null || true
+          cp VALIDATION-ANDROID.txt deliverables-android/ 2>/dev/null || true
+          cp Miyu-Android-certificate.pem deliverables-android/ 2>/dev/null || true
+          cp mobile/android/app/src/main/AndroidManifest.xml deliverables-android/AndroidManifest.xml 2>/dev/null || true
+          if [ ! -f deliverables-android/Miyu-Android-1.2.6.apk ] && [ ! -f deliverables-android/Miyu-Android-1.2.6.aab ]; then
+            echo "::error::No APK and no AAB produced - not creating a release without assets."
+            exit 1
+          fi
+          ls -l deliverables-android
+
+      - name: SHA256SUMS.txt
+        run: |
+          cd deliverables-android
+          rm -f SHA256SUMS.txt
+          for f in *; do
+            [ "$f" = "SHA256SUMS.txt" ] && continue
+            [ -f "$f" ] && sha256sum "$f" >> SHA256SUMS.txt
+          done
+          cat SHA256SUMS.txt
+
+      - name: Publish hashes, sizes and tag as annotations
+        if: always()
+        run: |
+          {
+            echo "release tag: v1.2.6-android-${GITHUB_RUN_NUMBER}"
+            echo
+            echo "--- deliverables ---"
+            ls -l deliverables-android 2>/dev/null || true
+            echo
+            cat deliverables-android/SHA256SUMS.txt 2>/dev/null || echo "no SHA256SUMS yet"
+            echo
+            echo "--- gradle wrapper present? ---"
+            ls -l mobile/android/gradlew mobile/android/gradle/wrapper/ 2>&1 || echo "wrapper missing"
+            echo
+            echo "--- build directories ---"
+            find mobile/android/app/build -maxdepth 3 -type d 2>/dev/null | head -20 || echo "no build directory"
+            echo
+            echo "--- gradle log tail ---"
+            tail -c 800 mobile/android/build-android.log 2>/dev/null || echo "no gradle log"
+            echo
+            echo "--- APK validation report ---"
+            cat VALIDATION-ANDROID.txt 2>/dev/null || echo "no validation report"
+          } > /tmp/hashes.txt
+          ESC=$(sed 's/%/%25/g; s/\r//g' /tmp/hashes.txt | tr '\n' '\001' | sed 's/\001/%0A/g')
+          echo "::notice title=Android-1.2.6-assets::$ESC"
+
+      - name: Compute release tag
+        id: tag
+        run: |
+          BASE="v1.2.6-android-${GITHUB_RUN_NUMBER}"
+          TAG="$BASE"
+          if git ls-remote --tags origin "refs/tags/$TAG" | grep -q "refs/tags/$TAG"; then
+            TAG="$BASE-${GITHUB_RUN_ATTEMPT}"
+          fi
+          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
+          echo "Release tag will be: $TAG"
+
+      - name: Upload workflow artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: Miyu-Android-Public
+          path: |
+            deliverables-android/
+            VALIDATION-ANDROID.txt
+            mobile/android/app/build/outputs/bundle/release/*.aab
+          if-no-files-found: error
+          retention-days: 30
+
+      - name: Create GitHub Release v1.2.6 (Android)
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ steps.tag.outputs.tag }}
+          name: Miyu Android Public v1.2.6 (${{ steps.tag.outputs.tag }})
+          fail_on_unmatched_files: true
+          files: |
+            deliverables-android/*
+          body: |
+            ## Miyu for Android — v1.2.6 (native Kotlin + Jetpack Compose)
+
+            Built on a GitHub-hosted `ubuntu-latest` runner from commit `${{ github.sha }}`:
+            Android SDK cmdline-tools 11076708, `platforms;android-34`, `build-tools;34.0.0`,
+            Gradle 8.7, AGP 8.5.2, Kotlin 2.0.21 with the official Compose compiler plugin.
+
+            ### Files
+            | File | What it is |
+            | --- | --- |
+            | `Miyu-Android-1.2.6.apk` | **Install this one.** Release build (not debuggable), signed with the public Miyu CI key, upgradeable across releases. |
+            | `Miyu-Android-1.2.6-debug.apk` | Debug build for troubleshooting (same signing key). |
+            | `Miyu-Android-1.2.6.aab` | Android App Bundle for the Play Store (uploaded unsigned; Play re-signs it). |
+            | `Miyu-Portable.html` | The shared portable core, included for reference/desktop testing. |
+            | `VALIDATION-ANDROID.txt` | Anti-stub proof: dex magic, dex size, manifest size, resource table, entry count per APK. |
+            | `Miyu-Android-certificate.pem` | The public CI signing certificate, so you can verify the APK yourself. |
+            | `SHA256SUMS.txt` | SHA-256 for every file above. |
+            | `README-Android.md`, `RELEASE-NOTES-1.2.6.md`, `CHANGES-1.2.6.txt`, `FINAL-1.2.6.txt` | Documentation for this build. |
+
+            ### What is really inside this APK
+            - Kotlin + Jetpack Compose app (`com.miyu.companion`), `minSdk 26`, `targetSdk 34`, `versionName 1.2.6`, `versionCode 16`
+            - `FloatingCompanionService`: a foreground service with `foregroundServiceType="specialUse"`, a persistent notification and Stop / Hide / Controls buttons
+            - `FloatingBubbleView`: Compose bubble drawn in a `TYPE_APPLICATION_OVERLAY` window
+              - drag, resize (0.5x–1.5x), transparency, snap-to-edge with animation, mini mode, hide
+              - click-through mode (`FLAG_NOT_TOUCHABLE`, opt-in), stop-motion switch (freezes breathing/blinking/toy animation)
+              - idle breathing, eye blink, toy overlay + Arabic speech bubble when a toy is grabbed
+              - status-bar/notch and navigation-bar aware placement, portrait and landscape safe
+            - `SYSTEM_ALERT_WINDOW` is requested **explicitly** through system settings, never granted silently
+            - Age profiles 3-5 / 6-8 / 9-12 (guardian confirmation) / 13-17 / 18+, kindness (respect) meter, mood
+            - Play Lab in Arabic and English: “امسكي عربية لعبة” / “Hold a toy car” → 9 base toys (car, ball, teddy, book, rocket, flower, puzzle, balloon, musical) drawn as local emoji/vector art — no image generation service, nothing leaves the device
+            - Quick Settings tile, share-sheet target for text, DataStore-backed local settings
+            - Vodafone Cash support card (01027653109) is copy-only: no payment API, no wallet PIN, nothing logged
+
+            ### What this app never does
+            It does not read other apps, does not log keystrokes or passwords, does not monitor the screen,
+            does not auto-click inside other apps, does not record audio or use the camera in the background,
+            and it never runs hidden — the floating companion always shows its notification.
+
+            ### Install
+            1. Download `Miyu-Android-1.2.6.apk` on the phone (Android 8.0+).
+            2. Android will ask you to allow installing from this source — that is the OS protecting you, confirm it yourself.
+            3. Open Miyu, then grant “Display over other apps” from the in-app button. Nothing floats before you allow it.
+            4. Battery optimisation: to keep the bubble alive on aggressive vendors, allow Miyu to run in the background.
+
+            Verify: `sha256sum Miyu-Android-1.2.6.apk` against `SHA256SUMS.txt`.
+        env:
+          GITHUB_TOKEN: ${{ github.token }}

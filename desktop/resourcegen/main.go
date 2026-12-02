@@ -26,8 +26,8 @@ func main() {
 	vi := version.Info{FileVersion: [4]uint16{1, 2, 0, 0}, ProductVersion: [4]uint16{1, 2, 0, 0}, Type: version.App}
 	vi.Set(version.LangDefault, version.ProductName, "Miyu")
 	vi.Set(version.LangDefault, version.FileDescription, "Miyu — a little company, a little magic")
-	vi.Set(version.LangDefault, version.FileVersion, "1.2.0")
-	vi.Set(version.LangDefault, version.ProductVersion, "1.2.0")
+	vi.Set(version.LangDefault, version.FileVersion, "1.2.6")
+	vi.Set(version.LangDefault, version.ProductVersion, "1.2.6")
 	vi.Set(version.LangDefault, version.OriginalFilename, "Miyu.exe")
 	vi.Set(version.LangDefault, version.Comments, "Unsigned personal prototype. No model weights bundled.")
 	rs.SetVersionInfo(vi)

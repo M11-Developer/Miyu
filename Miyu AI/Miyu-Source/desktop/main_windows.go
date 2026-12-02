@@ -38,7 +38,6 @@ func alert(text string) {
 
 func main() {
 	runtime.LockOSThread()
-	// Best-effort per-monitor DPI awareness. The manifest also requests this.
 	dpi := user32.NewProc("SetProcessDpiAwarenessContext")
 	if dpi.Find() == nil {
 		dpi.Call(^uintptr(3))
@@ -75,7 +74,7 @@ func main() {
 		return
 	}
 	token := hex.EncodeToString(tokenBytes)
-	// Only this native app's local window uses the loopback server.
+
 	listener, err := net.Listen("tcp", "127.0.0.1:0")
 	if err != nil {
 		alert("Miyu could not open its local interface.")
@@ -85,6 +84,32 @@ func main() {
 	host := listener.Addr().String()
 	mux := http.NewServeMux()
 	mux.HandleFunc("/api/chat", chatHandler(token, origin, logger))
+	mux.HandleFunc("/api/owner/verify", func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "application/json")
+		if r.Method != http.MethodPost {
+			http.Error(w, "POST required", http.StatusMethodNotAllowed)
+			return
+		}
+		var req struct{ PIN string `json:"pin"` }
+		if err := json.NewDecoder(r.Body).Decode(&req); err != nil {
+			http.Error(w, "invalid", http.StatusBadRequest)
+			return
+		}
+		ok, err := VerifyOwnerPIN(req.PIN)
+		if err != nil {
+			http.Error(w, err.Error(), http.StatusForbidden)
+			return
+		}
+		if !ok {
+			http.Error(w, "invalid PIN", http.StatusUnauthorized)
+			return
+		}
+		_ = json.NewEncoder(w).Encode(map[string]bool{"ok": true})
+	})
+	mux.HandleFunc("/api/owner/status", func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "application/json")
+		_ = json.NewEncoder(w).Encode(OwnerStatus())
+	})
 	mux.HandleFunc("/", func(w http.ResponseWriter, r *http.Request) {
 		if r.URL.Path != "/" || r.Method != http.MethodGet {
 			http.NotFound(w, r)
@@ -130,24 +155,28 @@ func main() {
 		WindowOptions: webview.WindowOptions{Title: "Miyu — a little company, a little magic", Width: width, Height: height, Center: true, IconId: 1},
 	})
 	if w == nil {
-		alert("Miyu needs the Microsoft Edge WebView2 Runtime. It is normally installed with Windows 10 and 11.\n\nInstall it from Microsoft’s official WebView2 website, or use the included Miyu-Portable.html browser edition.\n\nSee START HERE.txt for details.")
+		alert("Miyu needs the Microsoft Edge WebView2 Runtime. It is normally installed with Windows 10 and 11.\n\nInstall it from Microsoft's official WebView2 website, or use the included Miyu-Portable.html browser edition.\n\nSee START HERE.txt for details.")
 		return
 	}
 	defer w.Destroy()
 	w.SetSize(380, 520, webview.HintMin)
 	jsToken, _ := json.Marshal(token)
-	w.Init("window.__MIYU_DESKTOP__=true;window.__MIYU_API_TOKEN__=" + string(jsToken) + ";")
+	ownerFlag := "false"
+	if IsOwnerBuild() {
+		ownerFlag = "true"
+	}
+	w.Init("window.__MIYU_DESKTOP__=true;window.__MIYU_WINDOWS__=true;window.__MIYU_OWNER_BUILD__=" + ownerFlag + ";window.__MIYU_VERSION__=" + fmt.Sprintf("%q", AppVersion) + ";window.__MIYU_API_TOKEN__=" + string(jsToken) + ";")
 	_ = w.Bind("miyuLoad", func() (string, error) {
 		dataMu.Lock()
 		defer dataMu.Unlock()
-			raw, err := vault.Read()
-			if err != nil {
-				return "", err
-			}
-			if len(raw) > 4*1024*1024 {
-				return "", errors.New("local state is too large")
-			}
-			return string(raw), nil
+		raw, err := vault.Read()
+		if err != nil {
+			return "", err
+		}
+		if len(raw) > 4*1024*1024 {
+			return "", errors.New("local state is too large")
+		}
+		return string(raw), nil
 	})
 	_ = w.Bind("miyuSave", func(data string) error {
 		if len(data) > 4*1024*1024 {
@@ -157,7 +186,6 @@ func main() {
 		if json.Unmarshal([]byte(data), &state) != nil {
 			return errors.New("invalid local state")
 		}
-		// The UI never persists API credentials. Defense in depth if a future UI accidentally does.
 		delete(state, "apiKey")
 		delete(state, "key")
 		delete(state, "token")
@@ -181,7 +209,7 @@ func main() {
 	_ = w.Bind("miyuCheckForUpdates", func() (string, error) {
 		ctx, cancel := context.WithTimeout(context.Background(), 15*time.Second)
 		defer cancel()
-		manifest, err := checkUpdateManifest(ctx, os.Getenv("MIYU_UPDATE_MANIFEST"), "1.1.0")
+		manifest, err := checkUpdateManifest(ctx, os.Getenv("MIYU_UPDATE_MANIFEST"), AppVersion)
 		if err != nil {
 			logger.Event("update_error", map[string]any{"configured": os.Getenv("MIYU_UPDATE_MANIFEST") != ""})
 			return "", err
@@ -213,6 +241,21 @@ func main() {
 			return fmt.Errorf("unknown window action")
 		}
 		return nil
+	})
+	_ = w.Bind("miyuOwnerVerify", func(pin string) (string, error) {
+		ok, err := VerifyOwnerPIN(pin)
+		if err != nil {
+			return "", err
+		}
+		if !ok {
+			return "", errors.New("invalid PIN")
+		}
+		return `{"ok":true}`, nil
+	})
+	_ = w.Bind("miyuOwnerStatus", func() (string, error) {
+		status := OwnerStatus()
+		b, _ := json.Marshal(status)
+		return string(b), nil
 	})
 	w.Navigate(origin + "/")
 	w.Run()

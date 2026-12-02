@@ -58,7 +58,8 @@
                 <div class="scene-background" id="scene-background"></div>
                 <div class="scene-wash"></div>
                 <div class="studio-deco"><span>✦</span><span>✧</span><span>✦</span></div>
-                <canvas id="avatar-canvas" role="button" aria-label="Give animated Miyu a head pat" tabindex="0"></canvas>
+                <canvas id="avatar-canvas" role="button" aria-label="Give animated Miyu a head pat. Drag to turn her." tabindex="0"></canvas>
+                <div class="stage-hint" aria-hidden="true">Tap for a head pat · drag to turn her</div>
                 <div class="particle-field" id="particle-field" aria-hidden="true"></div>
                 <div class="stage-top"><span class="presence-pill"><span class="status-dot"></span><span id="mood-label">Feeling cozy</span></span><div class="stage-top-actions"><button class="glass-icon" data-action="snapshot" title="Save a portrait" aria-label="Save a portrait"><i data-lucide="aperture"></i></button><button class="glass-icon" data-action="expand" title="Immersive view" aria-label="Immersive view"><i data-lucide="maximize-2"></i></button></div></div>
                 <div id="speech-bubble" class="speech-bubble">There you are. <span>♡</span></div>
@@ -84,6 +85,9 @@
               <button data-reaction="cheer"><i data-lucide="sparkles"></i><span>Cheer me up</span></button>
               <button data-reaction="rest"><i data-lucide="wind"></i><span>Just breathe</span></button>
               <button data-reaction="dance"><i data-lucide="music-2"></i><span>Happy dance</span></button>
+              <button data-reaction="think"><i data-lucide="brain"></i><span>Think with me</span></button>
+              <button data-reaction="surprise"><i data-lucide="zap"></i><span>Surprise her</span></button>
+              <button data-reaction="sleep"><i data-lucide="moon"></i><span>Power nap</span></button>
             </div>
 
             <section class="play-lab" id="play-lab" aria-label="Miyu play lab">
@@ -92,7 +96,8 @@
                 <div class="toy-controls">
                   <div class="profile-summary" id="profile-summary"><span class="profile-summary-icon">✦</span><div><strong id="profile-mode-label">Choose an age to begin</strong><small id="profile-language-label">Parent or child can set this</small></div><button class="button" data-action="profile">Set up</button></div><div class="respect-wrap"><div><span>Kindness meter</span><small id="respect-label">100% · gentle words make play happier</small></div><div class="respect-meter"><span id="respect-meter-fill"></span></div></div>
                   <form id="toy-form" class="toy-form"><label for="toy-input">What should Miyu hold?</label><div class="toy-input-row"><input id="toy-input" maxlength="80" placeholder="مثال: امسكي عربية لعبة" aria-label="What should Miyu hold"><button class="button primary" type="submit"><i data-lucide="sparkles"></i>Make it</button></div><small>Free, offline toy animation — no image upload and no paid AI required.</small></form>
-                  <div class="toy-chips" aria-label="Toy ideas"><button type="button" data-toy="car">🚗 Toy car</button><button type="button" data-toy="ball">⚽ Ball</button><button type="button" data-toy="teddy">🧸 Teddy</button><button type="button" data-toy="book">📚 Story book</button></div>
+                  <div class="toy-chips" aria-label="Toy ideas"><button type="button" data-toy="car">🚗 Toy car</button><button type="button" data-toy="ball">⚽ Ball</button><button type="button" data-toy="teddy">🧸 Teddy</button><button type="button" data-toy="book">📚 Story book</button><button type="button" data-toy="rocket">🚀 Rocket</button><button type="button" data-toy="flower">🌸 Flower</button><button type="button" data-toy="puzzle">🧩 Puzzle</button><button type="button" data-toy="balloon">🎈 Balloon</button><button type="button" data-toy="musical">🎵 Musical</button></div>
+                  <div id="toy-history" class="toy-history"></div>
                 </div>
                 <div class="toy-stage" id="toy-stage"><div class="toy-stage-stars">✦　✧　✦</div><div class="toy-placeholder" id="toy-placeholder"><span>🪄</span><strong>A little idea can become a game</strong><small>Your generated toy will appear here</small></div><div class="generated-toy" id="generated-toy" hidden><span id="toy-emoji">🚗</span><small id="toy-label">Toy car</small></div><div class="toy-action-label" id="toy-action-label">Waiting for a playful idea…</div></div>
               </div>
